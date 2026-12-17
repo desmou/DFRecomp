@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""The launcher's icon, drawn from the shapes below: a cut-corner tile with a faceted crystal on it.
+"""The launcher's icon, drawn from the shapes below: a cut-corner tile of deep water with a porthole on it.
 
 Nothing of the game is in it. The drawing method (flat shapes sampled on a 4 by 4 grid, written as a
 Windows .ico) is that of Command Mission Recomp's launcher (github.com/desmou/MMXCMRecomp,
@@ -9,32 +9,43 @@ import math
 import struct
 import zlib
 
-# The crystal's corners: its top and bottom points, the ends of its girdle, and the two inner corners of the girdle
-# that its middle facets meet
-TOP, BOTTOM = (32, 11), (32, 59)
-LEFT, RIGHT = (16, 28), (48, 28)
-INNER_LEFT, INNER_RIGHT = (27, 28), (37, 28)
+CENTRE = (31, 35)  # the porthole's
 
 
-def star(cx, cy, long, short):
-    """A four-pointed sparkle."""
-    return [(cx, cy - long), (cx + short, cy - short), (cx + long, cy), (cx + short, cy + short),
-            (cx, cy + long), (cx - short, cy + short), (cx - long, cy), (cx - short, cy - short)]
+def circle(cx, cy, r, sides=32):
+    """A circle, as a polygon of many sides."""
+    return [(cx + r * math.cos(2 * math.pi * i / sides), cy + r * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+
+
+def arc(cx, cy, r_out, r_in, start, end, steps=12):
+    """A band of a ring, from one angle to another (degrees, clockwise from the right)."""
+    out = [(cx + r_out * math.cos(math.radians(start + (end - start) * i / steps)),
+            cy + r_out * math.sin(math.radians(start + (end - start) * i / steps))) for i in range(steps + 1)]
+    inner = [(cx + r_in * math.cos(math.radians(end - (end - start) * i / steps)),
+              cy + r_in * math.sin(math.radians(end - (end - start) * i / steps))) for i in range(steps + 1)]
+    return out + inner
+
+
+def bolts():
+    """The ring's eight bolts."""
+    return [((196, 214, 216), circle(CENTRE[0] + 19.5 * math.cos(math.pi / 4 * i + math.pi / 8),
+                                     CENTRE[1] + 19.5 * math.sin(math.pi / 4 * i + math.pi / 8), 1.9, 10)) for i in range(8)]
 
 
 # Coordinates on a 64-unit square, drawn in this order. Each shape has one flat, fully opaque colour.
 SHAPES = [
-    ((13, 25, 48), [(3, 0), (63, 0), (63, 53), (53, 63), (0, 63), (0, 4)]),
-    ((22, 44, 82), [(3, 0), (51, 0), (0, 52), (0, 4)]),
-    ((255, 196, 84), [(47, 4), (59, 4), (56, 7), (44, 7)]),
-    ((96, 214, 244), [TOP, LEFT, INNER_LEFT]),                 # the crown's facets, lit from the upper left
-    ((190, 238, 252), [TOP, INNER_LEFT, INNER_RIGHT]),
-    ((62, 160, 214), [TOP, INNER_RIGHT, RIGHT]),
-    ((36, 104, 178), [LEFT, INNER_LEFT, BOTTOM]),              # and the pavilion's, below the girdle
-    ((62, 132, 190), [INNER_LEFT, INNER_RIGHT, BOTTOM]),
-    ((24, 72, 140), [INNER_RIGHT, RIGHT, BOTTOM]),
-    ((255, 196, 84), star(14, 14, 7, 1.6)),
-    ((255, 196, 84), star(51, 46, 4.5, 1.1)),
+    ((7, 22, 28), [(3, 0), (63, 0), (63, 53), (53, 63), (0, 63), (0, 4)]),     # the tile, and its lit corner
+    ((13, 44, 54), [(3, 0), (51, 0), (0, 52), (0, 4)]),
+    ((255, 146, 72), [(47, 4), (59, 4), (56, 7), (44, 7)]),                    # a lamp's line, as the launcher has
+    ((52, 74, 80), circle(*CENTRE, 24)),                                       # the ring of steel
+    ((112, 142, 148), arc(*CENTRE, 24, 16, 160, 290)),                         # lit on its upper left
+    ((18, 32, 38), circle(*CENTRE, 16)),                                       # the groove, and the glass in it
+    ((10, 58, 72), circle(*CENTRE, 14.5)),
+    ((24, 104, 120), arc(*CENTRE, 12.5, 9, 195, 265)),                         # the glass's shine
+    *bolts(),
+    ((178, 236, 232), circle(36, 30, 2.6, 12)),                                # bubbles behind the glass
+    ((178, 236, 232), circle(39, 24, 1.7, 10)),
+    ((255, 146, 72), circle(50, 15, 3.4, 16)),                                 # the warning lamp
 ]
 
 

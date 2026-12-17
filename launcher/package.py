@@ -5,6 +5,10 @@
     python launcher/package.py                (with the build tools on PATH: clang++, windres, zlib)
     python launcher/package.py --system linux (the Linux launcher alone; --system windows, the Windows one)
 
+With the update key's private half on this PC (launcher/appcast.py keygen; by default
+~/.config/deep-fear-recomp/update-signing.key, or DF_UPDATE_SIGNING_KEY, or --signing-key), the folder also gets
+appcast.xml: the update feed for the Windows program it holds, signed, with launcher/notes-<version>.md in it.
+
 What goes into the program is the files git tracks here (as they are in the working tree) that a
 player's build or the Read me button needs: scripts/, tools/dev.py, games/, satrecomp/ (without its
 Android part), launcher/, docs/ and the documents at the top. Nothing made from a game can be among
@@ -80,6 +84,8 @@ INTER = ("https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
          "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e")
 LINUX_TAIL = b"DFRCSRC1"  # (after the sources' zip and its size: LinuxBundle.cpp reads them back from the program's end)
 UPDATE_KEY = "launcher/update-key.pub"
+# The private half of that key, which signs each release's feed: never in this repository (launcher/appcast.py)
+SIGNING_KEY = Path(os.environ.get("DF_UPDATE_SIGNING_KEY") or Path.home() / ".config/deep-fear-recomp/update-signing.key")
 
 
 def sha(data):
@@ -517,6 +523,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="list what a launcher would carry, and build nothing")
     parser.add_argument("--public-key", help=f"the update feed's public key, for a test (default: {UPDATE_KEY})")
     parser.add_argument("--feed", default=FEED, help="the update feed's address, for a test (default: the latest release's)")
+    parser.add_argument("--signing-key", type=Path, help=f"the update key's private half, to sign appcast.xml (default: "
+                                                         f"{SIGNING_KEY}, when it is there)")
     parser.add_argument("--system", choices=("windows", "linux", "both"), default="both",
                         help="which launchers to build (default: both)")
     args = parser.parse_args()
@@ -547,6 +555,13 @@ def main():
             write_archive(result / catalog_zip, {WINDOWS_EXE: binary, PROFILE: profile})
             made += [WINDOWS_EXE, catalog_zip]
             print(f"Windows: {len(binary) / 1e6:.1f} MB; " + (f"updates from {args.feed}" if key else f"no updates (no {UPDATE_KEY})"))
+            signing = args.signing_key or (SIGNING_KEY if SIGNING_KEY.is_file() else None)
+            if key and args.public_key is None and args.feed == FEED and signing:
+                import appcast  # (launcher/appcast.py: the feed, signed with the key whose public half is in the program)
+                appcast.feed(argparse.Namespace(dist=str(result), private_key=str(signing), notes=None, url=None))
+                print("appcast.xml: signed")
+            elif key:
+                print("appcast.xml: not written (no signing key here: it is written where the release is made)")
         if args.system in ("linux", "both"):
             linux = work / "linux"
             linux.mkdir()

@@ -10,6 +10,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 #include <objidl.h>
 #include <shlwapi.h>
@@ -24,9 +25,9 @@ namespace {
 using namespace Gdiplus;
 constexpr int canvas_w = 1000, canvas_h = 570;
 constexpr int left = 322;
-constexpr COLORREF background = RGB(9, 17, 36), panel = RGB(13, 25, 48), input = RGB(20, 36, 62);
-constexpr COLORREF white = RGB(234, 242, 250), secondary = RGB(163, 183, 204), cyan = RGB(96, 214, 244);
-constexpr COLORREF gold = RGB(255, 196, 84), ink = RGB(23, 27, 33), footer = RGB(15, 28, 52);
+constexpr COLORREF background = RGB(6, 18, 22), panel = RGB(9, 27, 33), input = RGB(14, 39, 47);
+constexpr COLORREF white = RGB(232, 243, 242), secondary = RGB(152, 182, 184), teal = RGB(78, 212, 198);
+constexpr COLORREF lamp = RGB(255, 146, 72), ink = RGB(23, 27, 33), footer = RGB(10, 29, 35);
 struct Element {
     HWND window;
     Page page;
@@ -101,71 +102,68 @@ void shape(Gdiplus::Graphics& g, const Color& c, std::initializer_list<PointF> p
     g.FillPolygon(&b, points.begin(), static_cast<INT>(points.size()));
 }
 
-// The Home page's picture: a crystal over a ground of dots and lines.
+// The Home page's picture: a porthole on deep water, with light from above and bubbles rising (as the icon has it:
+// launcher/launcher_icon.py). Nothing of the game is in it.
 void hero(Gdiplus::Graphics& g) {
     const auto zone = g.Save();
     g.SetClip(RectF(345, 19, 630, 474));
-    LinearGradientBrush wash(RectF(345, 19, 630, 475), Color(255, 16, 34, 66), Color(255, 9, 18, 40), 35.0f);
+    LinearGradientBrush wash(RectF(345, 19, 630, 475), Color(255, 14, 54, 66), Color(255, 4, 12, 17), 90.0f);
     g.FillRectangle(&wash, 345, 19, 630, 474);
-    for (int x = 345; x < 975; x += 28)
-        for (int y = 25; y < 493; y += 28)
-            fill(g, Color(64, 96, 132, 176), float(x), float(y), 1.2f, 1.2f);
-    for (int x = 115; x < 1240; x += 55)
-        line(g, Color(70, 46, 82, 128), 1, 670.0f + (x - 670) * .26f, 330, float(x), 495);
-    for (int y : {342, 358, 382, 416, 458})
-        line(g, Color(70, 46, 82, 128), 1, 345, float(y), 975, float(y));
-    // (a few stars, where the same numbers always put them)
-    unsigned seed = 8;
-    for (int i = 0; i < 46; ++i) {
+    // (light from the surface: pale shafts that widen as they go down)
+    for (const auto& [top, spread] : {std::pair{430.f, 60.f}, {540.f, 90.f}, {700.f, 70.f}, {860.f, 110.f}}) {
+        SolidBrush shaft(Color(16, 150, 230, 226));
+        const PointF ray[] = {{top - 14, 19}, {top + 14, 19}, {top + 14 + spread, 493}, {top - 14 - spread * .4f, 493}};
+        g.FillPolygon(&shaft, ray, 4);
+    }
+    // (a depth gauge down the right: a tick every 16, a long one every 64)
+    for (int y = 27; y < 493; y += 16)
+        line(g, Color(90, 78, 212, 198), 1, (y - 27) % 64 ? 961.f : 952.f, float(y), 975, float(y));
+    // (bubbles, where the same numbers always put them, rising and growing towards the top)
+    unsigned seed = 21;
+    for (int i = 0; i < 34; ++i) {
         seed = seed * 1103515245u + 12345u;
-        const float x = 352 + float(seed >> 8 & 0x3ff) * 616 / 1023;
+        const float x = 360 + float(seed >> 8 & 0x3ff) * 600 / 1023;
         seed = seed * 1103515245u + 12345u;
-        const float y = 26 + float(seed >> 8 & 0x3ff) * 280 / 1023;
-        const float size = i % 7 == 0 ? 2.4f : 1.4f;
-        SolidBrush star(Color(BYTE(i % 3 == 0 ? 220 : 130), 205, 232, 255));
-        g.FillEllipse(&star, x, y, size, size);
+        const float y = 30 + float(seed >> 8 & 0x3ff) * 440 / 1023;
+        const float size = 2.0f + (493 - y) / 70 + (i % 5 == 0 ? 4 : 0);
+        Pen rim(Color(BYTE(i % 3 == 0 ? 170 : 90), 190, 240, 236), 1.0f);
+        g.DrawEllipse(&rim, x, y, size, size);
     }
 
-    // (a faceted crystal, as the icon has it: launcher/launcher_icon.py)
-    const float cx = 668, cy = 176;
-    GraphicsPath glow_path;
-    glow_path.AddEllipse(cx - 215, cy - 170, 430.f, 340.f);
-    PathGradientBrush glow(&glow_path);
-    glow.SetCenterColor(Color(120, 30, 104, 170));
-    Color edge(0, 14, 40, 78);
-    INT count = 1;
-    glow.SetSurroundColors(&edge, &count);
-    g.FillPath(&glow, &glow_path);
-    SolidBrush shadow(Color(70, 30, 104, 170));
-    g.FillEllipse(&shadow, cx - 74, 310.f, 148.f, 20.f);
-
-    const PointF top(cx, 70), bottom(cx, 281), left_end(cx - 70, 145), right_end(cx + 70, 145), inner_left(cx - 22, 145),
-        inner_right(cx + 22, 145);
-    shape(g, Color(255, 96, 214, 244), {top, left_end, inner_left}); // (the crown's facets, lit from the upper left)
-    shape(g, Color(255, 190, 238, 252), {top, inner_left, inner_right});
-    shape(g, Color(255, 62, 160, 214), {top, inner_right, right_end});
-    shape(g, Color(255, 36, 104, 178), {left_end, inner_left, bottom}); // (and the pavilion's, below the girdle)
-    shape(g, Color(255, 62, 132, 190), {inner_left, inner_right, bottom});
-    shape(g, Color(255, 24, 72, 140), {inner_right, right_end, bottom});
-    Pen facet(Color(150, 190, 238, 252), 1.0f), rim(Color(200, 150, 226, 250), 1.2f);
-    for (const auto& [from, to] : {std::pair{top, inner_left}, {top, inner_right}, {inner_left, bottom}, {inner_right, bottom},
-                                   {left_end, right_end}})
-        g.DrawLine(&facet, from, to);
-    const PointF outline[] = {top, right_end, bottom, left_end};
-    g.DrawPolygon(&rim, outline, 4);
-    // (two sparkles: each a tall and a wide diamond, crossed)
-    const auto sparkle = [&](float x, float y, float reach, float waist) {
-        const Color gold_tint(255, 255, 196, 84);
-        shape(g, gold_tint, {{x, y - reach}, {x + waist, y}, {x, y + reach}, {x - waist, y}});
-        shape(g, gold_tint, {{x - reach, y}, {x, y - waist}, {x + reach, y}, {x, y + waist}});
-    };
-    sparkle(566, 96, 26, 6);
-    sparkle(784, 238, 16, 4);
+    // (the porthole: a ring of steel with eight bolts, and the glass with the deep behind it)
+    const float cx = 668, cy = 186;
+    SolidBrush shadow(Color(80, 0, 8, 12));
+    g.FillEllipse(&shadow, cx - 112, cy - 100, 236.f, 236.f);
+    LinearGradientBrush steel(RectF(cx - 118, cy - 118, 236, 236), Color(255, 120, 150, 156), Color(255, 38, 58, 64), 60.0f);
+    g.FillEllipse(&steel, cx - 118, cy - 118, 236.f, 236.f);
+    SolidBrush groove(Color(255, 22, 36, 42));
+    g.FillEllipse(&groove, cx - 96, cy - 96, 192.f, 192.f);
+    LinearGradientBrush glass(RectF(cx - 90, cy - 90, 180, 180), Color(255, 22, 96, 112), Color(255, 3, 16, 22), 75.0f);
+    g.FillEllipse(&glass, cx - 90, cy - 90, 180.f, 180.f);
+    for (int n = 0; n < 8; ++n) {
+        const float a = float(n) * 3.14159265f / 4 + 3.14159265f / 8, bx = cx + 107 * std::cos(a), by = cy + 107 * std::sin(a);
+        SolidBrush bolt(Color(255, 150, 176, 180));
+        g.FillEllipse(&bolt, bx - 4.5f, by - 4.5f, 9.f, 9.f);
+        Pen seat(Color(255, 30, 46, 52), 1.2f);
+        g.DrawEllipse(&seat, bx - 4.5f, by - 4.5f, 9.f, 9.f);
+    }
+    // (inside: a few bubbles, and the glass's shine on the upper left)
+    for (const auto& [bx, by, r] : {std::tuple{690.f, 150.f, 9.f}, {706.f, 120.f, 6.f}, {696.f, 96.f, 4.f}, {640.f, 210.f, 5.f}}) {
+        Pen rim(Color(200, 200, 244, 240), 1.4f);
+        g.DrawEllipse(&rim, bx - r, by - r, 2 * r, 2 * r);
+    }
+    Pen shine(Color(110, 220, 250, 248), 6.0f);
+    g.DrawArc(&shine, cx - 72, cy - 72, 144.f, 144.f, 200.f, 60.f);
+    // (a warning lamp on the ring)
+    SolidBrush glow(Color(70, 255, 146, 72));
+    g.FillEllipse(&glow, cx + 74, cy - 116, 34.f, 34.f);
+    SolidBrush lamp_light(Color(255, 255, 146, 72));
+    g.FillEllipse(&lamp_light, cx + 83, cy - 107, 16.f, 16.f);
     g.Restore(zone);
 }
 
 void frame(Gdiplus::Graphics& g) {
-    Color edge = tint(color(RGB(44, 64, 96), COLOR_WINDOWTEXT)), accent = tint(color(cyan, COLOR_HIGHLIGHT));
+    Color edge = tint(color(RGB(36, 72, 80), COLOR_WINDOWTEXT)), accent = tint(color(teal, COLOR_HIGHLIGHT));
     fill(g, tint(color(panel, COLOR_WINDOW)), 345, 19, 630, 474);
     if (page == Page::Home && !high_contrast) {
         if (backdrop.image)
@@ -184,8 +182,8 @@ void frame(Gdiplus::Graphics& g) {
         for (int row = 0; row <= 5; ++row)
             line(g, edge, 1, 373, 160.f + row * 34, 947, 160.f + row * 34);
     if (page == Page::Home && state.progress >= 0) {
-        fill(g, tint(color(RGB(30, 50, 82), COLOR_BTNFACE)), 375, 480, 572, 4);
-        fill(g, tint(color(gold, COLOR_HIGHLIGHT)), 375, 480, float(572 * std::min(1.0, state.progress)), 4);
+        fill(g, tint(color(RGB(22, 54, 62), COLOR_BTNFACE)), 375, 480, 572, 4);
+        fill(g, tint(color(lamp, COLOR_HIGHLIGHT)), 375, 480, float(572 * std::min(1.0, state.progress)), 4);
     }
 }
 const wchar_t* name_of(Page which) {
@@ -300,10 +298,10 @@ LRESULT CALLBACK field_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id,
         {
             Gdiplus::Graphics g(dc);
             g.SetSmoothingMode(SmoothingModeAntiAlias);
-            Pen edge(tint(focus ? cyan : RGB(52, 76, 108)), float(focus ? std::max(2, px(2)) : 1));
+            Pen edge(tint(focus ? teal : RGB(44, 82, 90)), float(focus ? std::max(2, px(2)) : 1));
             g.DrawRectangle(&edge, 0, 0, int(r.right - 1), int(r.bottom - 1));
             const float x = float(r.right - px(17)), y = float(r.bottom) / 2;
-            Pen arrow(tint(enabled ? cyan : secondary), float(std::max(1, px(1))));
+            Pen arrow(tint(enabled ? teal : secondary), float(std::max(1, px(1))));
             g.DrawLine(&arrow, x - px(4), y - px(2), x, y + px(2));
             g.DrawLine(&arrow, x, y + px(2), x + px(4), y - px(2));
         }
@@ -338,46 +336,46 @@ void draw_surface(HDC dc) {
         g.SetSmoothingMode(SmoothingModeAntiAlias);
         g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
         if (!high_contrast) {
-            LinearGradientBrush side(RectF(0, 0, left, 512), Color(255, 20, 40, 74), Color(255, 12, 22, 44),
+            LinearGradientBrush side(RectF(0, 0, left, 512), Color(255, 14, 44, 54), Color(255, 7, 21, 27),
                                      72.0f);
             g.FillRectangle(&side, 0, 0, left, 512);
-            shape(g, Color(255, 21, 42, 78), {{0, 0}, {202, 0}, {0, 199}});
-            for (int n = 0; n < 4; ++n)
-                line(g, Color(110, 53, 86, 128), 1, 7 + n * 18.f, 0, 0, 7 + n * 18.f);
+            shape(g, Color(255, 15, 46, 57), {{0, 0}, {202, 0}, {0, 199}});
+            for (int y = 8; y < 512; y += 16) // (a depth gauge down the edge)
+                line(g, Color(80, 78, 212, 198), 1, 0, float(y), (y - 8) % 64 ? 7.f : 15.f, float(y));
         }
-        line(g, tint(color(RGB(43, 62, 94), COLOR_WINDOWTEXT)), 1, left, 0, left, 512);
+        line(g, tint(color(RGB(34, 68, 76), COLOR_WINDOWTEXT)), 1, left, 0, left, 512);
         if (show_logo) {
             const float w = float(title_logo.image->GetWidth()), h = float(title_logo.image->GetHeight());
             const float fit = std::min(272.f / w, 145.f / h);
             g.DrawImage(title_logo.image.get(), RectF((left - w * fit) / 2, 91 - h * fit / 2, w * fit, h * fit));
         } else {
-            fill(g, tint(color(cyan, COLOR_HIGHLIGHT)), 29, 31, 30, 3);
-            fill(g, tint(color(gold, COLOR_WINDOWTEXT)), 63, 31, 15, 3);
+            fill(g, tint(color(teal, COLOR_HIGHLIGHT)), 29, 31, 30, 3);
+            fill(g, tint(color(lamp, COLOR_WINDOWTEXT)), 63, 31, 15, 3);
         }
         frame(g);
         fill(g, tint(color(footer, COLOR_WINDOW)), 0, 512, canvas_w, 58);
-        line(g, tint(color(RGB(50, 72, 104), COLOR_WINDOWTEXT)), 1, 0, 512, canvas_w, 512);
-        fill(g, tint(color(state.has_disc && state.current ? cyan : gold, COLOR_HIGHLIGHT)), 28, 535, 7, 7);
+        line(g, tint(color(RGB(40, 78, 86), COLOR_WINDOWTEXT)), 1, 0, 512, canvas_w, 512);
+        fill(g, tint(color(state.has_disc && state.current ? teal : lamp, COLOR_HIGHLIGHT)), 28, 535, 7, 7);
     }
     if (show_logo)
         text(dc, place(28, 169, 265, 19), mono_font, L"WINDOWS x64   /   v" DF_VERSION_W, secondary,
              DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     else {
-        print(dc, 29, 40, 260, 22, action_font, L"SATURN RECOMPILATION", cyan);
-        print(dc, 27, 68, 291, 36, heading_font, L"SHINING THE", white);
-        print(dc, 25, 100, 291, 53, title_font, L"HOLY ARK", gold);
+        print(dc, 29, 40, 260, 22, action_font, L"SATURN RECOMPILATION", teal);
+        print(dc, 27, 68, 291, 36, heading_font, L"DEEP", white);
+        print(dc, 25, 100, 291, 53, title_font, L"FEAR", lamp);
         print(dc, 30, 169, 264, 19, mono_font, L"RECOMP   /   v" DF_VERSION_W, secondary);
     }
     if (page == Page::Home) {
-        print(dc, 375, 381, 400, 25, mono_font, DF_DISC_PRODUCT_W L"   /   SEGA SATURN", cyan);
+        print(dc, 375, 381, 400, 25, mono_font, DF_DISC_PRODUCT_W L"   /   SEGA SATURN", teal);
         print(dc, 374, 407, 577, 38, heading_font, state.heading.c_str(), white);
         print(dc, 375, 448, 574, 23, body_font, state.detail.c_str(), secondary, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_PATH_ELLIPSIS);
     } else {
         print(dc, 374, 49, 554, 45, heading_font, name_of(page), white);
         if (page == Page::Controls) {
-            print(dc, 376, 128, 150, 30, mono_font, L"SATURN", cyan);
-            print(dc, 536, 128, 150, 30, mono_font, L"KEYBOARD", cyan);
-            print(dc, 696, 128, 250, 30, mono_font, L"GAMEPAD", cyan);
+            print(dc, 376, 128, 150, 30, mono_font, L"SATURN", teal);
+            print(dc, 536, 128, 150, 30, mono_font, L"KEYBOARD", teal);
+            print(dc, 696, 128, 250, 30, mono_font, L"GAMEPAD", teal);
             for (size_t row = 0; row < controls_table.size(); ++row) {
                 const int y = 162 + int(row) * 34;
                 print(dc, 376, y, 150, 30, body_font, controls_table[row][0], secondary);
@@ -587,20 +585,20 @@ bool draw_item(const DRAWITEMSTRUCT& d) {
     const bool hover = GetPropW(d.hwndItem, L"DF.Hover") != nullptr,
                pressed = (d.itemState & ODS_SELECTED) != 0;
     const bool sidebar = nav || primary || id == Cancel;
-    const auto bg = color(sidebar ? RGB(15, 30, 56) : panel, COLOR_WINDOW);
-    const auto fg = disabled  ? color(RGB(135, 152, 176), COLOR_GRAYTEXT)
+    const auto bg = color(sidebar ? RGB(11, 32, 39) : panel, COLOR_WINDOW);
+    const auto fg = disabled  ? color(RGB(126, 152, 156), COLOR_GRAYTEXT)
                     : primary ? color(ink, COLOR_HIGHLIGHTTEXT)
-                    : current ? color(cyan, COLOR_HIGHLIGHTTEXT)
+                    : current ? color(teal, COLOR_HIGHLIGHTTEXT)
                               : color(white, COLOR_WINDOWTEXT);
-    const auto accent = disabled  ? color(RGB(41, 56, 82), COLOR_BTNFACE)
-                        : primary ? color(pressed ? RGB(238, 168, 60)
-                                          : hover ? RGB(255, 214, 124)
-                                                  : gold,
+    const auto accent = disabled  ? color(RGB(34, 60, 66), COLOR_BTNFACE)
+                        : primary ? color(pressed ? RGB(230, 116, 50)
+                                          : hover ? RGB(255, 178, 120)
+                                                  : lamp,
                                           COLOR_HIGHLIGHT)
-                                  : color(current   ? RGB(24, 60, 96)
-                                          : pressed ? RGB(33, 60, 94)
-                                          : hover   ? RGB(30, 52, 84)
-                                                    : RGB(20, 36, 62),
+                                  : color(current   ? RGB(18, 66, 74)
+                                          : pressed ? RGB(24, 66, 74)
+                                          : hover   ? RGB(22, 58, 66)
+                                                    : RGB(14, 39, 47),
                                           current ? COLOR_HIGHLIGHT : COLOR_BTNFACE);
     {
         Gdiplus::Graphics g(d.hDC);
@@ -617,12 +615,12 @@ bool draw_item(const DRAWITEMSTRUCT& d) {
             if (current || hover || pressed)
                 fill(g, tint(accent), 0, 0, w, h);
             if (current)
-                fill(g, tint(color(cyan, COLOR_HIGHLIGHTTEXT)), 0, px(7), px(3), h - px(14));
+                fill(g, tint(color(teal, COLOR_HIGHLIGHTTEXT)), 0, px(7), px(3), h - px(14));
             else
-                line(g, tint(color(RGB(61, 80, 108), COLOR_GRAYTEXT)), 1, 1, h - 1, w - 1, h - 1);
+                line(g, tint(color(RGB(50, 86, 92), COLOR_GRAYTEXT)), 1, 1, h - 1, w - 1, h - 1);
         } else {
             fill(g, tint(accent), 0, 0, w, h);
-            Pen edge(tint(color(RGB(60, 82, 110), COLOR_WINDOWTEXT)), 1);
+            Pen edge(tint(color(RGB(48, 88, 94), COLOR_WINDOWTEXT)), 1);
             g.DrawRectangle(&edge, 0.f, 0.f, w - 1, h - 1);
         }
     }

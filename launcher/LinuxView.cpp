@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <tuple>
 #include <vector>
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
@@ -18,9 +19,9 @@ namespace {
 constexpr float canvas_w = 1000, canvas_h = 570, left = 322;
 
 ImU32 rgb(int r, int g, int b, int a = 255) { return IM_COL32(r, g, b, a); }
-const ImU32 background = rgb(9, 17, 36), panel = rgb(13, 25, 48), input = rgb(20, 36, 62);
-const ImU32 white = rgb(234, 242, 250), secondary = rgb(163, 183, 204), cyan = rgb(96, 214, 244);
-const ImU32 gold = rgb(255, 196, 84), ink = rgb(23, 27, 33), footer = rgb(15, 28, 52), dim_text = rgb(135, 152, 176);
+const ImU32 background = rgb(6, 18, 22), panel = rgb(9, 27, 33), input = rgb(14, 39, 47);
+const ImU32 white = rgb(232, 243, 242), secondary = rgb(152, 182, 184), teal = rgb(78, 212, 198);
+const ImU32 lamp = rgb(255, 146, 72), ink = rgb(23, 27, 33), footer = rgb(10, 29, 35), dim_text = rgb(126, 152, 156);
 
 ImFont *body_font, *action_font, *title_font, *heading_font, *mono_font;
 bool windowed;
@@ -72,53 +73,53 @@ void print(float x, float y, float w, float h, ImFont* font, float size, const s
     draw->AddText(font, px, ImVec2(std::round(p.x), std::round(p.y)), c, shown.c_str());
 }
 
-// The Home page's picture: a crystal over a ground of dots and lines (LauncherView.cpp: hero)
+// The Home page's picture: a porthole on deep water, with light from above and bubbles rising (LauncherView.cpp:
+// hero)
 void hero() {
     draw->PushClipRect(at(345, 19), at(975, 493), true);
-    draw->AddRectFilledMultiColor(at(345, 19), at(975, 493), rgb(16, 34, 66), rgb(13, 26, 53), rgb(9, 18, 40), rgb(13, 26, 53));
-    for (int x = 345; x < 975; x += 28)
-        for (int y = 25; y < 493; y += 28) fill(rgb(96, 132, 176, 64), float(x), float(y), 1.2f, 1.2f);
-    for (int x = 115; x < 1240; x += 55) line(rgb(46, 82, 128, 70), 1, 670.0f + (x - 670) * .26f, 330, float(x), 495);
-    for (int y : {342, 358, 382, 416, 458}) line(rgb(46, 82, 128, 70), 1, 345, float(y), 975, float(y));
-    // (a few stars, where the same numbers always put them)
-    unsigned seed = 8;
-    for (int i = 0; i < 46; ++i) {
+    draw->AddRectFilledMultiColor(at(345, 19), at(975, 493), rgb(14, 54, 66), rgb(14, 54, 66), rgb(4, 12, 17), rgb(4, 12, 17));
+    // (light from the surface: pale shafts that widen as they go down)
+    for (const auto& [top, spread] : {std::pair{430.f, 60.f}, {540.f, 90.f}, {700.f, 70.f}, {860.f, 110.f}}) {
+        const ImVec2 ray[] = {at(top - 14, 19), at(top + 14, 19), at(top + 14 + spread, 493), at(top - 14 - spread * .4f, 493)};
+        draw->AddConvexPolyFilled(ray, 4, rgb(150, 230, 226, 16));
+    }
+    // (a depth gauge down the right: a tick every 16, a long one every 64)
+    for (int y = 27; y < 493; y += 16) line(rgb(78, 212, 198, 90), 1, (y - 27) % 64 ? 961.f : 952.f, float(y), 975, float(y));
+    // (bubbles, where the same numbers always put them, rising and growing towards the top)
+    unsigned seed = 21;
+    for (int i = 0; i < 34; ++i) {
         seed = seed * 1103515245u + 12345u;
-        const float x = 352 + float(seed >> 8 & 0x3ff) * 616 / 1023;
+        const float x = 360 + float(seed >> 8 & 0x3ff) * 600 / 1023;
         seed = seed * 1103515245u + 12345u;
-        const float y = 26 + float(seed >> 8 & 0x3ff) * 280 / 1023;
-        const float size = i % 7 == 0 ? 2.4f : 1.4f;
-        draw->AddCircleFilled(at(x + size / 2, y + size / 2), size / 2 * k, rgb(205, 232, 255, i % 3 == 0 ? 220 : 130));
+        const float y = 30 + float(seed >> 8 & 0x3ff) * 440 / 1023;
+        const float size = 2.0f + (493 - y) / 70 + (i % 5 == 0 ? 4 : 0);
+        draw->AddCircle(at(x + size / 2, y + size / 2), size / 2 * k, rgb(190, 240, 236, i % 3 == 0 ? 170 : 90), 0, 1.0f * k);
     }
 
-    // (a faceted crystal, as the icon has it: launcher/launcher_icon.py)
-    const float cx = 668, cy = 176;
-    // (the glow behind it: fading rings of colour, in place of a gradient)
-    for (int i = 24; i >= 1; --i) {
-        const float t = i / 24.0f;
-        draw->AddEllipseFilled(at(cx, cy), ImVec2(215 * t * k, 170 * t * k), rgb(30, 104, 170, int(10 * (1 - t) + 1)));
+    // (the porthole: a ring of steel with eight bolts, and the glass with the deep behind it)
+    const float cx = 668, cy = 186;
+    draw->AddCircleFilled(at(cx + 6, cy + 18), 118 * k, rgb(0, 8, 12, 80));
+    draw->AddCircleFilled(at(cx, cy), 118 * k, rgb(84, 110, 116));
+    draw->AddCircleFilled(at(cx - 10, cy - 10), 100 * k, rgb(104, 132, 138));
+    draw->AddCircleFilled(at(cx, cy), 96 * k, rgb(22, 36, 42));
+    for (int i = 18; i >= 1; --i) { // (the glass: rings of colour, lighter towards the upper left, in place of a gradient)
+        const float t = i / 18.0f;
+        draw->AddCircleFilled(at(cx - 20 * (1 - t), cy - 20 * (1 - t)), 90 * t * k,
+                              rgb(int(3 + 19 * (1 - t)), int(16 + 80 * (1 - t)), int(22 + 90 * (1 - t))));
     }
-    draw->AddEllipseFilled(at(cx, 320), ImVec2(74 * k, 10 * k), rgb(30, 104, 170, 70));
-
-    const ImVec2 top = at(cx, 70), bottom = at(cx, 281), left_end = at(cx - 70, 145), right_end = at(cx + 70, 145),
-                 inner_left = at(cx - 22, 145), inner_right = at(cx + 22, 145);
-    draw->AddTriangleFilled(top, left_end, inner_left, rgb(96, 214, 244)); // (the crown's facets, lit from the upper left)
-    draw->AddTriangleFilled(top, inner_left, inner_right, rgb(190, 238, 252));
-    draw->AddTriangleFilled(top, inner_right, right_end, rgb(62, 160, 214));
-    draw->AddTriangleFilled(left_end, inner_left, bottom, rgb(36, 104, 178)); // (and the pavilion's, below the girdle)
-    draw->AddTriangleFilled(inner_left, inner_right, bottom, rgb(62, 132, 190));
-    draw->AddTriangleFilled(inner_right, right_end, bottom, rgb(24, 72, 140));
-    for (const auto& [from, to] : {std::pair{top, inner_left}, {top, inner_right}, {inner_left, bottom}, {inner_right, bottom},
-                                   {left_end, right_end}})
-        draw->AddLine(from, to, rgb(190, 238, 252, 150), 1.0f * k);
-    draw->AddQuad(top, right_end, bottom, left_end, rgb(150, 226, 250, 200), 1.2f * k);
-    // (two sparkles: each a tall and a wide diamond, crossed)
-    const auto sparkle = [&](float x, float y, float reach, float waist) {
-        draw->AddQuadFilled(at(x, y - reach), at(x + waist, y), at(x, y + reach), at(x - waist, y), gold);
-        draw->AddQuadFilled(at(x - reach, y), at(x, y - waist), at(x + reach, y), at(x, y + waist), gold);
-    };
-    sparkle(566, 96, 26, 6);
-    sparkle(784, 238, 16, 4);
+    for (int n = 0; n < 8; ++n) {
+        const float a = float(n) * 3.14159265f / 4 + 3.14159265f / 8, bx = cx + 107 * std::cos(a), by = cy + 107 * std::sin(a);
+        draw->AddCircleFilled(at(bx, by), 4.5f * k, rgb(150, 176, 180));
+        draw->AddCircle(at(bx, by), 4.5f * k, rgb(30, 46, 52), 0, 1.2f * k);
+    }
+    // (inside: a few bubbles, and the glass's shine on the upper left)
+    for (const auto& [bx, by, r] : {std::tuple{690.f, 150.f, 9.f}, {706.f, 120.f, 6.f}, {696.f, 96.f, 4.f}, {640.f, 210.f, 5.f}})
+        draw->AddCircle(at(bx, by), r * k, rgb(200, 244, 240, 200), 0, 1.4f * k);
+    draw->PathArcTo(at(cx, cy), 72 * k, 200 * 3.14159265f / 180, 260 * 3.14159265f / 180);
+    draw->PathStroke(rgb(220, 250, 248, 110), 0, 6 * k);
+    // (a warning lamp on the ring)
+    draw->AddCircleFilled(at(cx + 91, cy - 99), 17 * k, rgb(255, 146, 72, 70));
+    draw->AddCircleFilled(at(cx + 91, cy - 99), 8 * k, rgb(255, 146, 72));
     draw->PopClipRect();
 }
 
@@ -143,47 +144,47 @@ constexpr std::array<std::array<const char*, 3>, 5> controls_table{{
 
 void surface() {
     draw->AddRectFilled(origin, at(canvas_w, canvas_h), background);
-    draw->AddRectFilledMultiColor(at(0, 0), at(left, 512), rgb(20, 40, 74), rgb(17, 33, 62), rgb(12, 22, 44), rgb(15, 28, 54));
+    draw->AddRectFilledMultiColor(at(0, 0), at(left, 512), rgb(14, 44, 54), rgb(12, 38, 46), rgb(7, 21, 27), rgb(10, 30, 37));
     const ImVec2 corner[] = {at(0, 0), at(202, 0), at(0, 199)};
-    draw->AddConvexPolyFilled(corner, 3, rgb(21, 42, 78));
-    for (int n = 0; n < 4; ++n) line(rgb(53, 86, 128, 110), 1, 7 + n * 18.f, 0, 0, 7 + n * 18.f);
-    line(rgb(43, 62, 94), 1, left, 0, left, 512);
-    fill(cyan, 29, 31, 30, 3);
-    fill(gold, 63, 31, 15, 3);
+    draw->AddConvexPolyFilled(corner, 3, rgb(15, 46, 57));
+    for (int y = 8; y < 512; y += 16) line(rgb(78, 212, 198, 80), 1, 0, float(y), (y - 8) % 64 ? 7.f : 15.f, float(y)); // (a depth gauge)
+    line(rgb(34, 68, 76), 1, left, 0, left, 512);
+    fill(teal, 29, 31, 30, 3);
+    fill(lamp, 63, 31, 15, 3);
 
     // (the frame on the right, and the Home page's picture in it)
-    const ImU32 edge = rgb(44, 64, 96);
+    const ImU32 edge = rgb(36, 72, 80);
     fill(panel, 345, 19, 630, 474);
     if (page == Page::Home) hero();
     outline(edge, 345, 19, 630, 474);
-    line(cyan, 2, 345, 41, 345, 19);
-    line(cyan, 2, 345, 19, 386, 19);
+    line(teal, 2, 345, 41, 345, 19);
+    line(teal, 2, 345, 19, 386, 19);
     line(edge, 1, 956, 493, 975, 474);
     if (page != Page::Home) line(edge, 1, 373, 103, 947, 103);
     if (page == Page::Controls)
         for (int row = 0; row <= 5; ++row) line(edge, 1, 373, 160.f + row * 34, 947, 160.f + row * 34);
     if (page == Page::Home && state.progress >= 0) {
-        fill(rgb(30, 50, 82), 375, 480, 572, 4);
-        fill(gold, 375, 480, float(572 * std::min(1.0, state.progress)), 4);
+        fill(rgb(22, 54, 62), 375, 480, 572, 4);
+        fill(lamp, 375, 480, float(572 * std::min(1.0, state.progress)), 4);
     }
     fill(footer, 0, 512, canvas_w, 58);
-    line(rgb(50, 72, 104), 1, 0, 512, canvas_w, 512);
-    fill(state.has_disc && state.current ? cyan : gold, 28, 535, 7, 7);
+    line(rgb(40, 78, 86), 1, 0, 512, canvas_w, 512);
+    fill(state.has_disc && state.current ? teal : lamp, 28, 535, 7, 7);
 
-    print(29, 40, 260, 22, action_font, 19, "SATURN RECOMPILATION", cyan);
-    print(27, 68, 291, 36, heading_font, 31, "SHINING THE", white);
-    print(25, 100, 291, 53, title_font, 48, "HOLY ARK", gold);
+    print(29, 40, 260, 22, action_font, 19, "SATURN RECOMPILATION", teal);
+    print(27, 68, 291, 36, heading_font, 31, "DEEP", white);
+    print(25, 100, 291, 53, title_font, 48, "FEAR", lamp);
     print(30, 169, 264, 19, mono_font, 13, "RECOMP   /   v" DF_VERSION "   /   LINUX", secondary);
     if (page == Page::Home) {
-        print(375, 381, 400, 25, mono_font, 13, DF_DISC_PRODUCT "   /   SEGA SATURN", cyan);
+        print(375, 381, 400, 25, mono_font, 13, DF_DISC_PRODUCT "   /   SEGA SATURN", teal);
         print(374, 407, 577, 38, heading_font, 31, state.heading, white);
         print(375, 448, 574, 23, body_font, 15, state.detail, secondary, Left, true);
     } else {
         print(374, 49, 554, 45, heading_font, 31, name_of(page), white);
         if (page == Page::Controls) {
-            print(376, 128, 150, 30, mono_font, 13, "SATURN", cyan);
-            print(536, 128, 150, 30, mono_font, 13, "KEYBOARD", cyan);
-            print(696, 128, 250, 30, mono_font, 13, "GAMEPAD", cyan);
+            print(376, 128, 150, 30, mono_font, 13, "SATURN", teal);
+            print(536, 128, 150, 30, mono_font, 13, "KEYBOARD", teal);
+            print(696, 128, 250, 30, mono_font, 13, "GAMEPAD", teal);
             for (size_t row = 0; row < controls_table.size(); ++row) {
                 const int y = 162 + int(row) * 34;
                 print(376, float(y), 150, 30, body_font, 15, controls_table[row][0], secondary);
@@ -232,13 +233,13 @@ void initialize(SDL_Window* window, SDL_Renderer* renderer) {
     style.PopupBorderSize = 1;
     style.AntiAliasedLinesUseTex = false; // (thin lines from triangles alone: the software renderer of pictures draws them whole)
     style.Colors[ImGuiCol_PopupBg] = ImGui::ColorConvertU32ToFloat4(input);
-    style.Colors[ImGuiCol_Border] = ImGui::ColorConvertU32ToFloat4(rgb(52, 76, 108));
-    style.Colors[ImGuiCol_Header] = ImGui::ColorConvertU32ToFloat4(rgb(24, 60, 96));
-    style.Colors[ImGuiCol_HeaderHovered] = ImGui::ColorConvertU32ToFloat4(rgb(30, 52, 84));
-    style.Colors[ImGuiCol_HeaderActive] = ImGui::ColorConvertU32ToFloat4(rgb(33, 60, 94));
+    style.Colors[ImGuiCol_Border] = ImGui::ColorConvertU32ToFloat4(rgb(44, 82, 90));
+    style.Colors[ImGuiCol_Header] = ImGui::ColorConvertU32ToFloat4(rgb(18, 66, 74));
+    style.Colors[ImGuiCol_HeaderHovered] = ImGui::ColorConvertU32ToFloat4(rgb(22, 58, 66));
+    style.Colors[ImGuiCol_HeaderActive] = ImGui::ColorConvertU32ToFloat4(rgb(24, 66, 74));
     style.Colors[ImGuiCol_Text] = ImGui::ColorConvertU32ToFloat4(white);
-    style.Colors[ImGuiCol_NavCursor] = ImGui::ColorConvertU32ToFloat4(cyan);
-    style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.02f, 0.04f, 0.1f, 0.6f);
+    style.Colors[ImGuiCol_NavCursor] = ImGui::ColorConvertU32ToFloat4(teal);
+    style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.01f, 0.05f, 0.06f, 0.6f);
     style.Colors[ImGuiCol_WindowBg] = ImGui::ColorConvertU32ToFloat4(panel);
     windowed = window != nullptr;
     if (windowed) ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
@@ -292,14 +293,14 @@ bool button(const char* text, int x, int y, int w, int h, Look look, bool enable
     const bool used = place(text, x, y, w, h, enabled, &hover, &held);
     const float fx = float(x), fy = float(y), fw = float(w), fh = float(h);
     const bool sidebar = look != Look::Plain;
-    fill(sidebar ? rgb(15, 30, 56) : panel, fx, fy, fw, fh);
-    const ImU32 fg = !enabled ? dim_text : look == Look::Primary ? ink : current ? cyan : white;
-    const ImU32 accent = !enabled                ? rgb(41, 56, 82)
-                         : look == Look::Primary ? (held ? rgb(238, 168, 60) : hover ? rgb(255, 214, 124) : gold)
-                         : current               ? rgb(24, 60, 96)
-                         : held                  ? rgb(33, 60, 94)
-                         : hover                 ? rgb(30, 52, 84)
-                                                 : rgb(20, 36, 62);
+    fill(sidebar ? rgb(11, 32, 39) : panel, fx, fy, fw, fh);
+    const ImU32 fg = !enabled ? dim_text : look == Look::Primary ? ink : current ? teal : white;
+    const ImU32 accent = !enabled                ? rgb(34, 60, 66)
+                         : look == Look::Primary ? (held ? rgb(230, 116, 50) : hover ? rgb(255, 178, 120) : lamp)
+                         : current               ? rgb(18, 66, 74)
+                         : held                  ? rgb(24, 66, 74)
+                         : hover                 ? rgb(22, 58, 66)
+                                                 : rgb(14, 39, 47);
     // (the caption's text: up to a "##", which only names the control)
     std::string caption(text);
     caption = caption.substr(0, caption.find("##"));
@@ -314,13 +315,13 @@ bool button(const char* text, int x, int y, int w, int h, Look look, bool enable
     } else if (look == Look::Nav) {
         if (current || hover || held) fill(accent, fx, fy, fw, fh);
         if (current)
-            fill(cyan, fx, fy + 7, 3, fh - 14);
+            fill(teal, fx, fy + 7, 3, fh - 14);
         else
-            line(rgb(61, 80, 108), 1, fx + 1, fy + fh - 1, fx + fw - 1, fy + fh - 1);
+            line(rgb(50, 86, 92), 1, fx + 1, fy + fh - 1, fx + fw - 1, fy + fh - 1);
         print(fx + 15, fy, fw - 20, fh, body_font, 15, caption, fg);
     } else {
         fill(accent, fx, fy, fw, fh);
-        outline(rgb(60, 82, 110), fx, fy, fw, fh);
+        outline(rgb(48, 88, 94), fx, fy, fw, fh);
         print(fx + 6, fy, fw - 12, fh, body_font, 15, caption, fg, Centre);
     }
     return used;
@@ -332,9 +333,9 @@ bool checkbox(const char* text, bool* value, int x, int y, int w, bool enabled) 
     if (used) *value = !*value;
     const float fx = float(x), fy = float(y);
     fill(input, fx, fy + 4, 14, 14);
-    outline(enabled ? (hover ? cyan : rgb(96, 128, 168)) : rgb(52, 76, 108), fx, fy + 4, 14, 14);
+    outline(enabled ? (hover ? teal : rgb(80, 136, 144)) : rgb(44, 82, 90), fx, fy + 4, 14, 14);
     if (*value) {
-        const ImU32 mark = enabled ? cyan : dim_text;
+        const ImU32 mark = enabled ? teal : dim_text;
         line(mark, 2, fx + 3, fy + 11, fx + 6, fy + 14);
         line(mark, 2, fx + 6, fy + 14, fx + 11, fy + 7);
     }
@@ -350,10 +351,10 @@ bool combo(const char* id, int* index, const char* const* items, int count, int 
     ImGui::SetCursorScreenPos(at(fx, fy));
     ImGui::BeginDisabled(!enabled);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::ColorConvertU32ToFloat4(input));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImGui::ColorConvertU32ToFloat4(rgb(30, 52, 84)));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImGui::ColorConvertU32ToFloat4(rgb(33, 60, 94)));
+    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImGui::ColorConvertU32ToFloat4(rgb(22, 58, 66)));
+    ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImGui::ColorConvertU32ToFloat4(rgb(24, 66, 74)));
     ImGui::PushStyleColor(ImGuiCol_Button, ImGui::ColorConvertU32ToFloat4(input));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ColorConvertU32ToFloat4(rgb(30, 52, 84)));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ColorConvertU32ToFloat4(rgb(22, 58, 66)));
     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(enabled ? white : secondary));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10 * k, std::max(0.0f, (fh * k - 15 * k) / 2)));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1);
@@ -375,8 +376,8 @@ bool combo(const char* id, int* index, const char* const* items, int count, int 
     ImGui::PopStyleColor(6);
     ImGui::EndDisabled();
     const float ax = fx + fw - 17, ay = fy + fh / 2;
-    line(enabled ? cyan : secondary, 1, ax - 4, ay - 2, ax, ay + 2);
-    line(enabled ? cyan : secondary, 1, ax, ay + 2, ax + 4, ay - 2);
+    line(enabled ? teal : secondary, 1, ax - 4, ay - 2, ax, ay + 2);
+    line(enabled ? teal : secondary, 1, ax, ay + 2, ax + 4, ay - 2);
     return changed;
 }
 

@@ -5,9 +5,10 @@ Part of [Deep Fear Recomp](../README.md).
 One program, `Deep-Fear-Recomp-Windows-x64.exe` on Windows and
 `Deep-Fear-Recomp-Linux-x64` on Linux, that carries this repository's sources, has the game
 built from your own disc on your PC, and starts it. Nothing of the game is in it. It is
-[Mega Man 8 Recomp](https://github.com/desmou/MM8Recomp)'s launcher, by the same maintainer, with that
-game's own options taken out (its other discs, movies, voices and smooth motion); that one's
-window and packaging code came from [Command Mission Recomp](https://github.com/desmou/MMXCMRecomp)'s.
+[Shining the Holy Ark Recomp](https://github.com/desmou/STHARecomp)'s launcher, by the same maintainer, with
+this game's second disc found beside the first and its updates turned on as
+[Mega Man 8 Recomp](https://github.com/desmou/MM8Recomp)'s are; their window and packaging code came from
+[Command Mission Recomp](https://github.com/desmou/MMXCMRecomp)'s.
 The Linux one has the same window, pages and files; what is its own is in [On Linux](#on-linux).
 
 ## Building it
@@ -20,7 +21,7 @@ python launcher/package.py
 ```
 
 writes `dist/<version>-<sixteen digits>/Deep-Fear-Recomp-Windows-x64.exe`, about 6 MB (half of
-it the updater, WinSparkle, which is off for now: [Updates](#updates)), and beside it
+it the updater, WinSparkle: [Updates](#updates)), and beside it
 `Deep-Fear-Recomp-v<version>-Windows-x64.zip`: the same program with `recomplauncher.json`, for
 RecompLauncher (below). It also writes `Deep-Fear-Recomp-v<version>-Linux-x64.tar.gz`: the Linux
 program, about 7 MB, with `recomplauncher.json` and `THIRD-PARTY-LICENSES.txt`. The same clang makes it
@@ -38,10 +39,13 @@ into each is the files git tracks here that a player's build or the Read me butt
 1. Starts the program, and chooses where it lives: **Install** (for this Windows user, with a Start
    menu shortcut) or **Keep it in this folder** (portable: a `Data` folder beside the program). A
    program with a `Data` folder beside it already is portable and does not ask.
-2. Clicks **Choose disc…** and picks the image of their first Deep Fear (Europe) Saturn disc: its
-   `.cue` file with the `.bin` files beside it, or an `.iso`.
-3. Waits while the game is built: about six minutes on a fast PC, most of it the game playing its
-   input recording to find its code (`scripts/build_game.py`). The window shows how far it is.
+2. Clicks **Choose disc…** and picks the image of either Deep Fear (Europe) Saturn disc: its `.cue`
+   file with the `.bin` files beside it, or an `.iso`. The other disc is looked for beside it (in the
+   same folder, a folder in it, or a folder beside it), told apart by its header, and the line on the
+   Home page says whether it was found. The game is built from disc 1. Without disc 2 the game plays to
+   the end of disc 1 and then asks for it ([DISCS.md](DISCS.md)).
+3. Waits while the game is built: SETUP_TIME on a fast PC, most of it the game playing its three input
+   recordings to find its code (`scripts/build_game.py`). The window shows how far it is.
 4. Clicks **Play**.
 
 The first build needs the internet: for the build tools (one pinned pack, about 200 MB, checked
@@ -65,7 +69,7 @@ the registry. To remove an installed launcher, delete those two folders and the 
 | `Data/Source/<16 digits>/` | The sources, unpacked from the program |
 | `Data/Tools/` | The build tools, if the PC had none to share |
 | `Data/Installations/<16 digits>/MK-81804/` | What is built from the disc: `native/deepfear.exe`, and `ready` once it has been built and started |
-| `Data/launcher.ini` | The disc chosen, and the Options page's choice |
+| `Data/launcher.ini` | The disc chosen, and the Options page's choice (full screen) |
 | `Data/settings.ini`, `Data/saves/` | The game's own settings, and its saves |
 | `Data/logs/` | `setup.log` and `play.log` |
 | `Data/Updater/` | The updater's files, once it is on ([Updates](#updates)) |
@@ -101,45 +105,48 @@ buttons.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Options**: widescreen (marked experimental: [WIDESCREEN.md](WIDESCREEN.md)) and starting in full
-  screen. They are used the next time the game starts. The rest of the
-  options (the picture, the sound, run-ahead, the keys and gamepads) are in the port's own menu, which
-  Esc opens while playing.
+- **Options**: starting in full screen, used the next time the game starts. There is no widescreen
+  ([WIDESCREEN.md](WIDESCREEN.md)). The rest of the options (the picture, smooth motion, the sound,
+  run-ahead, the controller, the keys and gamepads) are in the port's own menu, which Esc opens while
+  playing.
 - **Controls**: what each Saturn button is on a keyboard and on a gamepad.
 - **Build**: Build again, Choose another disc…, the log, the Data folder, the Read me, and the
-  version; on Windows the update buttons too, greyed out until updates are on ([Updates](#updates)),
-  and on Linux **Releases page**.
+  version; on Windows Check for updates and Check for updates once a day ([Updates](#updates)), and on
+  Linux **Releases page**.
 
 ## Updates
 
-The Windows launcher has the updater of Mega Man 8 Recomp's,
-[WinSparkle](https://github.com/vslavik/winsparkle) 0.9.4 (pinned by its SHA-256), but it is off: it
-needs the public half of a signing key in `launcher/update-key.pub` and an update feed with each
-release, and the releases so far have neither. Built without that file, the launcher says on its Build
-page that it does not update itself: a new version is downloaded from the
-[Releases page](https://github.com/desmou/DFRecomp/releases), as on Linux. Updates are turned on in a
-later release.
+The Windows launcher updates itself as Mega Man 8 Recomp's does, through
+[WinSparkle](https://github.com/vslavik/winsparkle) 0.9.4 (pinned by its SHA-256). Each release carries an
+update feed, `appcast.xml`, signed with this project's own Ed25519 key. `launcher/package.py` writes it into
+the release folder beside the program when the private half of the key is on the PC that makes the release
+(`%USERPROFILE%\.config\deep-fear-recomp\update-signing.key`, kept outside the repository; `launcher/appcast.py
+feed` writes it by hand), with `launcher/notes-<version>.md` as its notes. The launcher checks the feed and the
+program it names with the public half, `launcher/update-key.pub`, built into it. **Check for updates** on the Build page asks at once, and **Check for
+updates once a day** asks by itself. A launcher RecompLauncher manages leaves its updates to RecompLauncher.
+The Linux launcher has no updater: its Build page has **Releases page**.
 
 ## For RecompLauncher, and for scripts
 
 ```text
 --install
 --prepare-content [--game=DISC] [--rebuild]
---play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
-       [--smooth-motion=menu|off|60|120]
+--play [--game=DISC] [--other-disc=DISC] [--fullscreen|--windowed] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
+       [--smooth-motion=menu|off|60|120] [--controller=menu|automatic|saturn|3d]
 ```
 
 `--install` installs the program for this Windows user (on Linux, for this user as Install does), with no
 window, and prints where. `--prepare-content` builds with no window and prints `progress <0..1> <text>`
 lines; a disc that is not the right one gets `wrong-input game <reason>` and exit code 2. `--play` starts
-the game and waits for it; `--scaling`, `--vsync` and `--smooth-motion` are for that start alone (the game's own settings are
-left as they are when they are not given). With `RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA` set, the
+the game and waits for it; `--other-disc` gives disc 2 where it is not beside the first; `--scaling`, `--vsync`,
+`--smooth-motion` and `--controller` are for that start alone (the game's own settings are left as they are
+when they are not given). `--aspect` is taken and left aside, as there is no widescreen. With `RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA` set, the
 folder RecompLauncher names takes the place of `Data`.
 
 [`recomplauncher.json`](../recomplauncher.json), at the top of this repository, tells
-[RecompLauncher](https://recomplauncher.com) all of this: what to ask the player for (the Saturn disc),
-the setup step, how to start the game, where saves, settings and logs are, and the options it shows
-(window, aspect ratio, smooth motion, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
+[RecompLauncher](https://recomplauncher.com) all of this: what to ask the player for (disc 1, and disc 2 as
+an add-on, each told apart by its header), the setup step, how to start the game, where saves, settings and
+logs are, and the options it shows (window, smooth motion, controller, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
 yet: that is to be Redump's record of the data track, checked against Redump itself. It reaches players
 only in the release zip and the Linux tarball. Its `start` and `prepare` name both programs, and each
 system runs its own. Its `prepare.done` names the folder a build is made in, which changes whenever what
