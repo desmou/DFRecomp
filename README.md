@@ -93,6 +93,8 @@ or step by step:
 python tools/dev.py build
 python tools/dev.py record -- --headless --frames 25100 --movie games/deepfear/movies/new_game.txt
 python tools/dev.py record -- --headless --frames 6700 --movie games/deepfear/movies/load_game.txt
+python tools/dev.py record -- --disc "Deep Fear (Europe) (Disc 2).cue" --other-disc "Deep Fear (Europe) (Disc 1).cue" \
+    --headless --frames 3600 --movie games/deepfear/movies/disc_change.txt
 python tools/dev.py build
 python tools/dev.py check all
 python tools/dev.py run
@@ -104,13 +106,18 @@ With make (Linux, macOS, MSYS2):
 make                                          # build/deepfear/deepfear (interpreter only at first)
 make record ARGS="--headless --frames 25100 --movie games/deepfear/movies/new_game.txt"
 make record ARGS="--headless --frames 6700 --movie games/deepfear/movies/load_game.txt"
+make record DISC="Deep Fear (Europe) (Disc 2).cue" ARGS="--other-disc 'Deep Fear (Europe) (Disc 1).cue' --headless --frames 3600 --movie games/deepfear/movies/disc_change.txt"
 make                                          # translate what was recorded, and rebuild
 make check FRAMES=9000 MOVIE=games/deepfear/movies/new_game.txt
 make run                                      # play, in a window
 ```
 
-The two recordings are played in that order from no saves: `load_game.txt` loads at the title the
-save that `new_game.txt` makes at the Navy Area's air terminal. `record` keeps saves in
+The three recordings are played in that order from no saves: `load_game.txt` loads at the title the
+save that `new_game.txt` makes at the Navy Area's air terminal, and `disc_change.txt` starts from disc 2
+and loads that save there, so the game asks for disc 1 and the port puts it in ([docs/DISCS.md](docs/DISCS.md)).
+Without disc 2 (`dev.py` looks for it beside disc 1, as the launcher does) the last is left out, and its
+code is then not translated but interpreted: one routine, which disc 2 has at the place where disc 1 has
+its own. `record` keeps saves in
 `work/deepfear/backup.bin`, so move that file aside first if you have played; `prepare` and the
 launcher's build use a backup memory of their own, empty at the start.
 

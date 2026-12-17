@@ -17,8 +17,8 @@
 //
 // With no arguments it opens its window. For RecompLauncher and for scripts:
 //
-//   --prepare-content [--game=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
-//   --play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--vsync=off|on]
+//   --prepare-content [--game=DISC] [--other-disc=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
+//   --play [--game=DISC] [--other-disc=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--vsync=off|on]
 //          [--scaling=menu|sharp|whole|smooth] [--smooth-motion=menu|off|60|120]
 //                                                 start the game and wait for it
 //   --screenshot PREFIX [PERCENT] [building]      draw each page into PREFIX-<page>.png; no window is shown
@@ -31,6 +31,7 @@
 // Adapted from the launcher of Mega Man 8 Recomp (github.com/desmou/MM8Recomp, GPL-3.0-only), itself from Command
 // Mission Recomp's (github.com/desmou/MMXCMRecomp), by the same maintainer.
 #define WIN32_LEAN_AND_MEAN
+#include "Discs.h"
 #include "LauncherView.h"
 #include "WindowsBundle.h"
 #include "WindowsInstall.h"
@@ -59,6 +60,7 @@ constexpr int id_readme = 101, id_log = 102, id_rebuild = 107, id_folder = 108, 
 
 struct Options {
     fs::path disc;
+    fs::path other; // (the other disc, when RecompLauncher gives it: --other-disc; otherwise looked for beside disc)
     bool widescreen = false, fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
     // Smooth motion: 0 off, 1 60 pictures a second, 2 120
@@ -207,6 +209,12 @@ bool have_disc(const Options& o) {
     std::error_code ec;
     return !o.disc.empty() && fs::is_regular_file(o.disc, ec);
 }
+// The game's other disc: the one given, or the one beside the chosen disc (Discs.h); empty if there is none
+fs::path beside_disc(const Options& o) {
+    std::error_code ec;
+    if (!o.other.empty() && fs::is_regular_file(o.other, ec)) return o.other;
+    return have_disc(o) ? discs::other(o.disc) : fs::path{};
+}
 
 Tail read_tail() {
     Tail tail;
@@ -261,7 +269,7 @@ fs::path choose(HWND owner, const wchar_t* title, const wchar_t* filter) {
 }
 
 // The setup worker's command line: Windows PowerShell runs the script that finds the build tools and builds.
-std::vector<std::wstring> setup(const fs::path& disc, bool again) {
+std::vector<std::wstring> setup(const fs::path& disc, bool again, const fs::path& other = {}) {
     bundle::unpack_support(source);
     wchar_t system[MAX_PATH];
     UINT length = GetSystemDirectoryW(system, MAX_PATH);
@@ -270,6 +278,7 @@ std::vector<std::wstring> setup(const fs::path& disc, bool again) {
                                       L"-NoLogo", L"-NoProfile", L"-NonInteractive", L"-ExecutionPolicy", L"Bypass", L"-File",
                                       (source / L"scripts/prepare_windows.ps1").wstring(), L"--managed", L"--game",
                                       fs::absolute(disc).wstring(), L"--build-root", root.wstring()};
+    if (!other.empty()) command.insert(command.end(), {L"--other-disc", fs::absolute(other).wstring()});
     if (again) command.push_back(L"--rebuild");
     return command;
 }
@@ -310,6 +319,8 @@ std::vector<std::wstring> game(const Options& o) {
     // path as UTF-8, and stops on a Data folder with an accented letter in its path if it is given the whole path)
     std::vector<std::wstring> args{game_program(region).wstring(), L"--disc", for_game(o.disc), L"--backup",
                                    L"saves\\backup.bin", L"--settings", L"settings.ini"};
+    // (the other disc, which the game asks for at the end of disc 1, or for a save of the other disc)
+    if (const fs::path other = beside_disc(o); !other.empty()) args.insert(args.end(), {L"--other-disc", for_game(other)});
     if (o.widescreen) args.emplace_back(L"--widescreen");
     if (o.fullscreen) args.emplace_back(L"--fullscreen");
     std::wstring features;
@@ -381,12 +392,13 @@ DWORD finish() {
 
 // For RecompLauncher's setup step, and for a script: the build, with its lines passed on as they come.
 int prepare_content(const std::vector<std::wstring>& args) {
-    fs::path image;
+    fs::path image, other;
     bool again = false;
     for (size_t i = 1; i < args.size(); ++i) {
         if (args[i].starts_with(L"--game=")) image = args[i].substr(7);
+        else if (args[i].starts_with(L"--other-disc=")) other = args[i].substr(13);
         else if (args[i] == L"--rebuild") again = true;
-        else throw std::runtime_error("Use --prepare-content --game=PATH.");
+        else throw std::runtime_error("Use --prepare-content --game=PATH [--other-disc=PATH].");
     }
     if (image.empty() && built(region) && !again) {
         std::puts("progress 1 Already built");
@@ -396,7 +408,7 @@ int prepare_content(const std::vector<std::wstring>& args) {
     if (image.empty()) throw std::runtime_error("Choose your Deep Fear (Europe) Saturn disc images to build the game.");
     std::puts("progress 0.001 Unpacking the launcher's files");
     std::fflush(stdout);
-    start(setup(image, again), true);
+    start(setup(image, again, other), true);
     std::ifstream log(log_path, std::ios::binary);
     if (!log) throw std::runtime_error("Could not read the setup log.");
     char buffer[8192];
@@ -423,6 +435,7 @@ int play(const std::vector<std::wstring>& args) {
     for (size_t i = 1; i < args.size(); ++i) {
         const auto& arg = args[i];
         if (arg.starts_with(L"--game=")) o.disc = arg.substr(7);
+        else if (arg.starts_with(L"--other-disc=")) o.other = arg.substr(13);
         else if (arg == L"--fullscreen") o.fullscreen = true;
         else if (arg == L"--windowed") o.fullscreen = false;
         else if (arg == L"--aspect=16:9" || arg == L"--aspect=4:3") o.widescreen = arg == L"--aspect=16:9";
@@ -485,6 +498,10 @@ void refresh(const wchar_t* message = nullptr) {
         s.heading = L"Ready to play";
         s.detail = disc_text;
         line = L"Ready. Click Play.";
+        line += beside_disc(options).empty()
+            ? L" Disc 2 isn't beside this disc: the game asks for it at the end of disc 1. Keep it in the same folder, or one "
+              L"beside it, and the game is given it at once."
+            : L" The other disc is beside it: the game is given it when it asks.";
     } else if (now) {
         s.heading = L"Choose your disc";
         s.detail = L"The game is built, and reads your disc while you play";

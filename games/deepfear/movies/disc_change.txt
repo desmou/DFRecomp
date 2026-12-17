@@ -1,0 +1,30 @@
+# Power on from disc 2, with disc 1 beside it and the backup memory new_game.txt leaves (dev.py and the launcher's
+# build play this one after the other two, sharing one backup memory): Load Game at the title, the save's one file,
+# YES. The save is disc 1's, so the game shows "This is disc 2... please insert disc 1", and the port puts disc 1
+# in and starts the console again at once. Disc 1's logos, its title, Load Game again, and play goes on at the Navy
+# Area's air terminal: a turn and a walk. 3600 frames.
+# satrecomp input movie: frame pad1 pad2 (pressed bits, hex)
+700 0800 0000
+706 0000 0000
+800 2000 0000
+806 0000 0000
+900 0800 0000
+906 0000 0000
+1150 0400 0000
+1156 0000 0000
+1230 0400 0000
+1236 0000 0000
+2400 0800 0000
+2406 0000 0000
+2500 2000 0000
+2506 0000 0000
+2600 0800 0000
+2606 0000 0000
+2850 0400 0000
+2856 0000 0000
+2930 0400 0000
+2936 0000 0000
+3260 4000 0000
+3290 0000 0000
+3295 1100 0000
+3495 0000 0000

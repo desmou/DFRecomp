@@ -6,22 +6,32 @@
   "system": {"windows": {"graphics": {"vulkan": "1.0"}}, "linux": {"glibc": "2.35"}},
   "inputs": [
     {
-      "id": "game",
-      "role": "game",
-      "label": "Your Deep Fear (Europe) (Disc 1) Sega Saturn disc, MK-81804: pick the .cue file, with its .bin tracks beside it, or an .iso",
+      "id": "disc1",
+      "role": "disc",
+      "label": "Your Deep Fear (Europe) Sega Saturn disc 1, MK-81804 (CD-1/2): pick the .cue file, with its .bin tracks beside it, or an .iso",
+      "help": "The game is built from disc 1 and starts from it. The setup reads the disc's header and says if it is disc 2 or another game.",
       "formats": [{"type": "file", "extensions": ["cue", "iso"]}],
-      "check": {"iso9660": "ARKNS.CPK"}
+      "check": {"iso9660": "DEEP_ABS.TXT"}
+    },
+    {
+      "id": "disc2",
+      "role": "disc",
+      "optional": true,
+      "label": "Optional: disc 2, MK-81804 (CD-2/2): the .cue file, with its .bin tracks beside it, or an .iso",
+      "help": "The game asks for it at the end of disc 1, and is given it at once. Without it the game stops at that screen. The setup and the game read each disc's header (CD-1/2, CD-2/2), so the two lines may be either way round.",
+      "formats": [{"type": "file", "extensions": ["cue", "iso"]}],
+      "check": {"iso9660": "DEEP_ABS.TXT"}
     }
   ],
   "start": {
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
-    "args": ["--play", "--game={input:game}"]
+    "args": ["--play", "--game={input:disc1}", "--other-disc={input:disc2}"]
   },
   "prepare": {
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
-    "args": ["--prepare-content", "--game={input:game}"],
+    "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/77f6c21fed8bcfed/MK-81804/ready"]
+    "done": ["{data}/Installations/b9bd5df283ce00e6/MK-81804/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {

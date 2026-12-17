@@ -17,7 +17,8 @@
 Options: --sr PATH   the toolkit (default: satrecomp, the copy in this repository). ../satrecomp builds
                      against a clone of the toolkit instead, into build/<game>-dev.
          --disc PATH your disc image (.cue, .chd or .iso). Otherwise the DISC environment variable,
-                     DISC in local.mk, or the first image in disc/.
+                     DISC in local.mk, or the first image in disc/. The other disc is looked for beside
+                     it (in its folder, the folders in it and those beside it), and given to the game too.
 
 Needs cmake, ninja and a GCC or clang C++20 compiler on PATH, and SDL 3 and zlib where CMake finds
 them. 'check' also needs a POSIX sh (Git Bash has one). ARGS go to the game as they are
@@ -39,9 +40,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = "deepfear"
 # Blocks to translate: the game's own code (work RAM above the BIOS's area), as build.mk has it
 GEN_REGIONS = ["--region", "00200000-00300000", "--region", "06002000-08000000"]
-# The input recordings a fresh tree is prepared with, and how many frames each is run for. They are played in
-# turn from one backup memory, empty at first: load_game.txt loads the save that new_game.txt makes.
-RECORDINGS = [("new_game.txt", 25100), ("load_game.txt", 6700)]
+# The input recordings a fresh tree is prepared with, how many frames each is run for, and the disc each starts
+# from. They are played in turn from one backup memory, empty at first: load_game.txt and disc_change.txt load the
+# save that new_game.txt makes. disc_change.txt needs disc 2 (and disc 1 beside it), and is left out without it.
+RECORDINGS = [("new_game.txt", 25100, 1), ("load_game.txt", 6700, 1), ("disc_change.txt", 3600, 2)]
+SYNC = bytes([0] + [0xFF] * 10 + [0])
 # (Windows: no need of the compiler's runtime libraries beside the programs)
 LINK = ["-DCMAKE_EXE_LINKER_FLAGS=-static"] if os.name == "nt" else []
 
@@ -73,6 +76,47 @@ def find_disc(given):
         if found:
             return found[0]
     sys.exit("dev.py: no disc image: give --disc PATH, set DISC (the environment, or local.mk), or put one in disc/")
+
+
+def disc_header(image):
+    """The Saturn header (the first 256 bytes of the data track) of a .cue's or an .iso's disc; None if unreadable."""
+    try:
+        track = image
+        if image.lower().endswith(".cue"):
+            with open(image, encoding="utf-8", errors="replace") as f:
+                found = re.search(r'^\s*FILE\s+(?:"([^"]+)"|(\S+))', f.read(), re.IGNORECASE | re.MULTILINE)
+            if not found:
+                return None
+            track = os.path.join(os.path.dirname(image), found.group(1) or found.group(2))
+        with open(track, "rb") as f:
+            start = f.read(16 + 256)
+    except OSError:
+        return None
+    header = start[16:] if start[:12] == SYNC else start[:256]
+    return header if header[:16] == b"SEGA SEGASATURN " else None
+
+
+def disc_number(header):
+    """A disc's number in the set, from its header's "CD-n/2" (1 if it does not say)."""
+    found = re.match(rb"CD-(\d+)/\d+", header[0x38:0x40])
+    return int(found.group(1)) if found else 1
+
+
+def find_discs(disc):
+    """The discs of the game: {number: path}, the one given and those of the same product number beside it (in its
+    folder, the folders in that and the folders beside it), numbered by their header's "CD-n/2"."""
+    given = disc_header(disc)
+    if given is None:
+        return {1: disc}
+    discs = {disc_number(given): disc}
+    folder = os.path.dirname(os.path.abspath(disc))
+    parent = os.path.dirname(folder)
+    places = [os.path.join(folder, "*.cue"), os.path.join(folder, "*", "*.cue"), os.path.join(glob.escape(parent), "*", "*.cue")]
+    for path in sorted(set(found for place in places for found in glob.glob(place))):
+        header = disc_header(path)
+        if header and header[0x20:0x2A] == given[0x20:0x2A]:
+            discs.setdefault(disc_number(header), path)
+    return discs
 
 
 class Build:
@@ -116,38 +160,46 @@ class Build:
              f"-DGAME_VERSION={version}", f"-DUPDATE_REPO={self.cfg('update_repo')}", *LINK], quiet=True)
         run(["cmake", "--build", f"{self.dir}/launcher"])
 
-    def play(self, disc, extra, backup=None):
-        run([os.path.join(ROOT, self.port), "--disc", disc, "--backup", backup or f"{self.work}/backup.bin", *extra])
+    def play(self, discs, extra, backup=None, start=1):
+        # (from disc 'start', the others given as well)
+        others = [arg for number, path in sorted(discs.items()) if number != start for arg in ("--other-disc", path)]
+        run([os.path.join(ROOT, self.port), "--disc", discs[start], *others, "--backup",
+             backup or f"{self.work}/backup.bin", *extra])
 
-    def play_recordings(self, disc, before, backup, extra=()):
+    def play_recordings(self, discs, before, backup, extra=()):
         # The recordings up to 'before' (all of them if it is None) in turn, from an empty backup memory
         if os.path.exists(os.path.join(ROOT, backup)):
             os.remove(os.path.join(ROOT, backup))
-        for name, frames in RECORDINGS:
+        for name, frames, start in RECORDINGS:
             if name == before:
                 return
+            if start not in discs:
+                continue
             say(f"playing {name} ({frames} frames, no window)")
-            self.play(disc, ["--headless", "--frames", str(frames), "--movie", f"games/{GAME}/movies/{name}", *extra],
-                      backup)
+            self.play(discs, ["--headless", "--frames", str(frames), "--movie", f"games/{GAME}/movies/{name}", *extra],
+                      backup, start)
 
     def feature_names(self):
         listing = subprocess.run([os.path.join(ROOT, self.port), "--list-features"], cwd=ROOT, check=True,
                                  capture_output=True, text=True).stdout
         return [line.split("\t")[0] for line in listing.splitlines() if line.strip()]
 
-    def check(self, disc, frames, movie, args=""):
+    def check(self, discs, frames, movie, args="", start=1):
         sh = shutil.which("sh") or shutil.which("bash")
         if not sh:
             sys.exit("dev.py: 'check' runs the toolkit's check.sh, which needs a POSIX sh on PATH (Git Bash has one)")
         if self.sr == "satrecomp":
             run([sh, "satrecomp/tools/sync-toolkit.sh", "--check"])
-        env = dict(os.environ, GAME=GAME, B=self.dir, DISC=disc, SR=self.sr, ARGS=args)
+        env = dict(os.environ, GAME=GAME, B=self.dir, DISC=discs[start], SR=self.sr, ARGS=args)
+        others = [path for number, path in sorted(discs.items()) if number != start]
+        if others:
+            env["OTHER_DISC"] = others[0]
         # A recording that loads what an earlier one saved starts from the backup memory those leave
         name = os.path.basename(movie)
-        if movie and name in [n for n, _ in RECORDINGS[1:]]:
+        if movie and name in [n for n, _, _ in RECORDINGS[1:]]:
             backup = f"{self.work}/check/{os.path.splitext(name)[0]}_start.bup"
             os.makedirs(os.path.join(ROOT, self.work, "check"), exist_ok=True)
-            self.play_recordings(disc, name, backup, args.split())
+            self.play_recordings(discs, name, backup, args.split())
             env["BACKUP"] = backup
         run([sh, f"{self.sr}/tools/check.sh", str(frames), movie], env=env)
 
@@ -168,17 +220,20 @@ def main():
     build = Build(args.sr.rstrip("/\\"))
 
     if args.command == "prepare":
-        disc = find_disc(args.disc)
+        discs = find_discs(find_disc(args.disc))
         say("building (the game's code runs in the interpreter until it has been recorded)")
         build.build()
         # (in turn, from one backup memory, empty at first: a later recording loads what an earlier one saved)
         backup = f"{build.work}/recording-backup.bin"
         if os.path.exists(os.path.join(ROOT, backup)):
             os.remove(os.path.join(ROOT, backup))
-        for name, frames in RECORDINGS:
+        for name, frames, start in RECORDINGS:
+            if start not in discs:
+                say(f"leaving out {name}: it starts from disc {start}, which is not beside disc 1")
+                continue
             say(f"recording the code that {name} reaches ({frames} frames, no window)")
-            build.play(disc, ["--record-blocks", build.blocks, "--headless", "--frames", str(frames), "--movie",
-                              f"games/{GAME}/movies/{name}"], backup)
+            build.play(discs, ["--record-blocks", build.blocks, "--headless", "--frames", str(frames), "--movie",
+                               f"games/{GAME}/movies/{name}"], backup, start)
         say("building again, with that code translated")
         build.build()
         say("building the launcher")
@@ -192,22 +247,27 @@ def main():
         build.build()
     elif args.command == "run":
         build.build()
-        build.play(find_disc(args.disc), extra)
+        build.play(find_discs(find_disc(args.disc)), extra)
     elif args.command == "record":
         build.build()
-        build.play(find_disc(args.disc), ["--record-blocks", build.blocks, "--stats", *extra])
+        build.play(find_discs(find_disc(args.disc)), ["--record-blocks", build.blocks, "--stats", *extra])
     elif args.command == "check":
         build.build()
         if args.rest and args.rest[0] == "all":
             off = args.off
             features = "--features " + ",".join("-" + name for name in build.feature_names()) if off else ""
-            for name, frames in RECORDINGS:
+            discs = find_discs(find_disc(args.disc))
+            for name, frames, start in RECORDINGS:
+                if start not in discs:
+                    say(f"leaving out {name}: it starts from disc {start}, which is not beside disc 1")
+                    continue
                 say(f"checking {name} ({frames} frames{', every feature off' if off else ''})")
-                build.check(find_disc(args.disc), frames, f"games/{GAME}/movies/{name}", features)
+                build.check(discs, frames, f"games/{GAME}/movies/{name}", features, start)
             return
         frames = args.rest[0] if args.rest else "3000"
         movie = args.rest[1] if len(args.rest) > 1 else ""
-        build.check(find_disc(args.disc), frames, movie)
+        starts = {name: start for name, _, start in RECORDINGS}
+        build.check(find_discs(find_disc(args.disc)), frames, movie, "", starts.get(os.path.basename(movie), 1))
 
 
 if __name__ == "__main__":

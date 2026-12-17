@@ -12,7 +12,8 @@ RecompLauncher's `prepare` step) runs that. It does what
     <build-root>/<product number>/ready     written last: the game is built and has been started once
 
 Steps: check the disc's header, build the program (the game's code runs in an interpreter at first),
-play the input recording with no window so that the code it reaches is recorded (the game says how
+play the input recordings with no window so that the code they reach is recorded (the one that starts
+from disc 2 only with disc 2 at hand: beside disc 1, or given with --other-disc; the game says how
 many frames it has run: DF_FRAME_PROGRESS, games/deepfear/src/game.cpp), translate that code and
 build again, and start the result once. With --managed it prints `progress <0..1> <text>`
 lines as it goes; a disc that is not the right one gets `wrong-input game <reason>` and exit code 2.
@@ -37,7 +38,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from dev import GAME, GEN_REGIONS, LINK, RECORDINGS  # noqa: E402  (the same steps as a developer's build)
+from dev import GAME, GEN_REGIONS, LINK, RECORDINGS, disc_header, disc_number, find_discs  # noqa: E402  (as a developer's build)
 
 # What a build depends on besides the disc: with any of it changed, a finished build is made again
 SOURCES = ("VERSION", "satrecomp/COMMIT", f"games/{GAME}/game.cfg", f"games/{GAME}/src", f"games/{GAME}/movies",
@@ -204,6 +205,8 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--game", type=Path, required=True, help="your Deep Fear (Europe) Saturn disc images: its .cue file, or an .iso")
+    parser.add_argument("--other-disc", type=Path, action="append", default=[],
+                        help="its other disc (optional: otherwise looked for beside --game)")
     parser.add_argument("--build-root", type=Path, required=True, help="the folder everything made from the disc is kept in")
     parser.add_argument("--jobs", type=int, default=min(os.cpu_count() or 1, 16))
     parser.add_argument("--rebuild", action="store_true", help="build again, even if a finished build is there")
@@ -276,6 +279,22 @@ def main():
         image = for_game(image)
         if image is None or not reaches_programs(data_track(image)):
             raise WrongInput(f"Its name or its folder's has letters that {plain}. Move it to a folder with a plain name.")
+        # (the game's two discs: the one chosen, one given with --other-disc, and the other looked for beside it. The
+        # recordings start from disc 1; the one that starts from disc 2 is left out without it)
+        found = {number: Path(path) for number, path in find_discs(str(args.game.resolve())).items()}
+        for other in args.other_disc:
+            header = disc_header(str(other.resolve())) if str(other) and other.is_file() else None
+            if header and header[0x20:0x2A].decode("ascii", "replace").strip() == product:
+                found[disc_number(header)] = other.resolve()
+        discs = {}
+        for number, path in found.items():
+            usable = image if path == args.game.resolve() else for_game(path)
+            if usable is not None and reaches_programs(data_track(usable)):
+                discs[number] = usable
+        if 1 not in discs:
+            raise WrongInput(f"That is disc {min(discs)} of {cfg['name']}. Choose disc 1, and keep the other beside it "
+                             "(in the same folder, or one beside it).")
+        say(f"Disc 2: {discs[2].name}" if 2 in discs else "Disc 2 is not beside disc 1: the recording that starts from it is left out.")
 
         region = args.build_root.resolve() / product
         if not reaches_programs(region):
@@ -328,16 +347,18 @@ def main():
             build("Building the game", 0.06, BUILT)
             # (the recordings share out their part of the bar by their frames; they are played in turn from one
             # backup memory, empty at first, as a later one loads what an earlier one saved)
-            total, played = sum(frames for _, frames in RECORDINGS), 0
+            playing = [(name, frames, start) for name, frames, start in RECORDINGS if start in discs]
+            total, played = sum(frames for _, frames, _ in playing), 0
             backup = work / "recording-backup.bin"
             backup.unlink(missing_ok=True)
-            for name, frames in RECORDINGS:
+            for name, frames, start in playing:
                 low = BUILT + (FOUND - BUILT) * played / total
                 high = BUILT + (FOUND - BUILT) * (played + frames) / total
                 progress(low, "Finding the game's code on your disc")
-                run([exe, "--disc", image, "--backup", backup, "--record-blocks", blocks, "--headless", "--frames", str(frames),
-                     "--movie", ROOT / "games" / GAME / "movies" / name], "Finding the game's code on your disc", low, high,
-                    region, frames)
+                others = [part for number, path in sorted(discs.items()) if number != start for part in ("--other-disc", path)]
+                run([exe, "--disc", discs[start], *others, "--backup", backup, "--record-blocks", blocks, "--headless",
+                     "--frames", str(frames), "--movie", ROOT / "games" / GAME / "movies" / name],
+                    "Finding the game's code on your disc", low, high, region, frames)
                 played += frames
             backup.unlink(missing_ok=True)
             if not blocks.is_file() or blocks.stat().st_size == 0:
@@ -348,7 +369,7 @@ def main():
 
             progress(0.96, "Starting the game once, with no window")
             name = RECORDINGS[0][0]
-            test = subprocess.run([str(exe), "--disc", str(image), "--headless", "--frames", str(SMOKE_FRAMES), "--stats",
+            test = subprocess.run([str(exe), "--disc", str(discs[1]), "--headless", "--frames", str(SMOKE_FRAMES), "--stats",
                                    "--movie", str(ROOT / "games" / GAME / "movies" / name)], cwd=region,
                                   capture_output=True, encoding="utf-8", errors="replace")
             runs = re.search(r"block runs: recompiled (\d+) \(([\d.]+)%\), interpreted (\d+)", test.stdout + test.stderr)

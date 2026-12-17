@@ -17,7 +17,7 @@
 //
 // With no arguments it opens its window. For RecompLauncher and for scripts, as the Windows launcher:
 //
-//   --prepare-content [--game=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
+//   --prepare-content [--game=DISC] [--other-disc=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
 //   --play [--game=DISC] [...]                    start the game and wait for it (the options: LauncherWin.cpp's)
 //   --screenshot PREFIX [PERCENT] [building]      draw each page into PREFIX-<page>.png; no window is shown
 //   --selftest PREFIX DISC                        set the game up from DISC as a click on Choose disc does, with
@@ -28,6 +28,7 @@
 // It has no updater of its own: RecompLauncher keeps it up to date, and otherwise the Build page leads to the
 // releases. Adapted from the Linux launcher of Mega Man 8 Recomp (github.com/desmou/MM8Recomp, GPL-3.0-only), by the
 // same maintainer.
+#include "Discs.h"
 #include "LinuxBundle.h"
 #include "LinuxView.h"
 #include "channel.h"
@@ -64,6 +65,7 @@ const char* const releases = "https://github.com/desmou/DFRecomp/releases/latest
 
 struct Options {
     fs::path disc;
+    fs::path other; // (the other disc, when RecompLauncher gives it: --other-disc; otherwise looked for beside disc)
     bool widescreen = false, fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
     // Smooth motion: 0 off, 1 60 pictures a second, 2 120
@@ -184,6 +186,12 @@ bool have_disc(const Options& o) {
     std::error_code ec;
     return !o.disc.empty() && fs::is_regular_file(o.disc, ec);
 }
+// The game's other disc: the one given, or the one beside the chosen disc (Discs.h); empty if there is none
+fs::path beside_disc(const Options& o) {
+    std::error_code ec;
+    if (!o.other.empty() && fs::is_regular_file(o.other, ec)) return o.other;
+    return have_disc(o) ? discs::other(o.disc) : fs::path{};
+}
 
 Tail read_tail() {
     Tail tail;
@@ -249,12 +257,13 @@ void open_outside(const fs::path& path) {
 }
 
 // The setup worker's command line: bash runs the script that finds the build tools and builds.
-std::vector<std::string> setup(const fs::path& disc, bool again) {
+std::vector<std::string> setup(const fs::path& disc, bool again, const fs::path& other = {}) {
     bundle::unpack_support(source);
     fs::path shell = on_path("bash");
     if (shell.empty()) shell = "/bin/bash";
     std::vector<std::string> command{shell.string(), (source / "scripts/prepare_linux.sh").string(), "--managed", "--game",
                                      fs::absolute(disc).string(), "--build-root", root.string()};
+    if (!other.empty()) command.insert(command.end(), {"--other-disc", fs::absolute(other).string()});
     if (again) command.push_back("--rebuild");
     return command;
 }
@@ -317,12 +326,13 @@ void stop_setup(bool now) {
 
 // For RecompLauncher's setup step, and for a script: the build, with its lines passed on as they come.
 int prepare_content(const std::vector<std::string>& args) {
-    fs::path image;
+    fs::path image, other;
     bool again = false;
     for (size_t i = 1; i < args.size(); ++i) {
         if (args[i].rfind("--game=", 0) == 0) image = args[i].substr(7);
+        else if (args[i].rfind("--other-disc=", 0) == 0) other = args[i].substr(13);
         else if (args[i] == "--rebuild") again = true;
-        else throw std::runtime_error("Use --prepare-content --game=PATH.");
+        else throw std::runtime_error("Use --prepare-content --game=PATH [--other-disc=PATH].");
     }
     if (image.empty() && built(region) && !again) {
         std::puts("progress 1 Already built");
@@ -332,7 +342,7 @@ int prepare_content(const std::vector<std::string>& args) {
     if (image.empty()) throw std::runtime_error("Choose your Deep Fear (Europe) Saturn disc images to build the game.");
     std::puts("progress 0.001 Unpacking the launcher's files");
     std::fflush(stdout);
-    start(setup(image, again), true);
+    start(setup(image, again, other), true);
     std::ifstream log(log_path, std::ios::binary);
     if (!log) throw std::runtime_error("Could not read the setup log.");
     char buffer[8192];
@@ -361,6 +371,8 @@ std::vector<std::string> game(const Options& o) {
     // (its own files are named from the Data folder, which it is started in)
     std::vector<std::string> args{game_program(region).string(), "--disc", fs::absolute(o.disc).string(), "--backup",
                                   "saves/backup.bin", "--settings", "settings.ini"};
+    // (the other disc, which the game asks for at the end of disc 1, or for a save of the other disc)
+    if (const fs::path other = beside_disc(o); !other.empty()) args.insert(args.end(), {"--other-disc", fs::absolute(other).string()});
     if (o.widescreen) args.emplace_back("--widescreen");
     if (o.fullscreen) args.emplace_back("--fullscreen");
     std::string features;
@@ -377,6 +389,7 @@ int play(const std::vector<std::string>& args) {
     for (size_t i = 1; i < args.size(); ++i) {
         const auto& arg = args[i];
         if (arg.rfind("--game=", 0) == 0) o.disc = arg.substr(7);
+        else if (arg.rfind("--other-disc=", 0) == 0) o.other = arg.substr(13);
         else if (arg == "--fullscreen") o.fullscreen = true;
         else if (arg == "--windowed") o.fullscreen = false;
         else if (arg == "--aspect=16:9" || arg == "--aspect=4:3") o.widescreen = arg == "--aspect=16:9";
@@ -490,6 +503,10 @@ view::State state_now(std::string& line) {
         s.heading = "Ready to play";
         s.detail = disc_text;
         line = "Ready. Click Play.";
+        line += beside_disc(options).empty()
+            ? " Disc 2 isn't beside this disc: the game asks for it at the end of disc 1. Keep it in the same folder, or one "
+              "beside it, and the game is given it at once."
+            : " The other disc is beside it: the game is given it when it asks.";
     } else if (now) {
         s.heading = "Choose your disc";
         s.detail = "The game is built, and reads your disc while you play";

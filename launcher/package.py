@@ -61,9 +61,9 @@ LEFT_OUT = ("satrecomp/android/",)
 # Never in a launcher, whatever git tracks: disc images, saves, memory and block dumps, archives, programs
 REFUSED = {".cue", ".bin", ".iso", ".chd", ".img", ".ccd", ".mds", ".mdf", ".sav", ".bkr", ".srm", ".state", ".zip", ".7z",
            ".rar", ".exe", ".dll", ".o", ".obj", ".a"}
-LAUNCHER_SOURCES = ("LauncherWin.cpp", "LauncherView.cpp", "LauncherView.h", "WindowsBundle.cpp", "WindowsBundle.h",
+LAUNCHER_SOURCES = ("LauncherWin.cpp", "Discs.h", "LauncherView.cpp", "LauncherView.h", "WindowsBundle.cpp", "WindowsBundle.h",
                     "WindowsInstall.cpp", "WindowsInstall.h", "WindowsUpdates.cpp", "WindowsUpdates.h")
-LINUX_SOURCES = ("LauncherLinux.cpp", "LinuxView.cpp", "LinuxView.h", "LinuxBundle.cpp", "LinuxBundle.h")
+LINUX_SOURCES = ("LauncherLinux.cpp", "Discs.h", "LinuxView.cpp", "LinuxView.h", "LinuxBundle.cpp", "LinuxBundle.h")
 # The launcher's own updates (launcher/WindowsUpdates.cpp): WinSparkle, pinned as Command Mission Recomp pins it, and
 # the feed each release carries (launcher/appcast.py), checked with the public key in launcher/update-key.pub. Without
 # that file the launcher is built without updates.
@@ -78,7 +78,7 @@ IMGUI = ("https://github.com/ocornut/imgui/archive/refs/tags/v1.92.9b.tar.gz",
          "21d8a0a565e85dce943e375db00812c2f3f0ab21f3f0f7964e364a63422d7f99", "imgui-1.92.9b/")
 INTER = ("https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
          "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e")
-LINUX_TAIL = b"DFSRC1"  # (after the sources' zip and its size: LinuxBundle.cpp reads them back from the program's end)
+LINUX_TAIL = b"DFRCSRC1"  # (after the sources' zip and its size: LinuxBundle.cpp reads them back from the program's end)
 UPDATE_KEY = "launcher/update-key.pub"
 
 

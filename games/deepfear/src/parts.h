@@ -4,4 +4,6 @@
 
 namespace deepfear {
 
+void RegisterDiscs(); // discs.cpp
+
 } // namespace deepfear
