@@ -1,0 +1,33 @@
+# Changelog
+
+## 0.1.0
+
+The first preview.
+
+- *Deep Fear* (Europe, both discs, `MK-81804` `V1.001`) on satrecomp's own machine, with no BIOS image: the
+  game's SH-2 code is translated to C++ from your own disc, on your computer. Three input recordings
+  (`games/deepfear/movies/`) reach the code that is translated: power on through the opening, the first rooms,
+  the air terminal's save, the elevator and the first monster, the menus; the save loaded again, a game over
+  and a continue; and disc 2 started with that save, the change to disc 1 and a walk on the 3D Control Pad's
+  stick. Every block they reach is translated, and the toolkit's check finds the translated code and the
+  interpreter the same for all their frames, with every feature off and with the defaults.
+- A PAL Saturn: 50 frames a second, 313 lines, the picture 320 by 256, Europe's area code
+  ([docs/PAL.md](docs/PAL.md)). No 60 Hz mode: the game counts frames, so it would run 6/5 as fast.
+- Both discs: the port answers the game's own "insert disc 2" and "insert disc 1" screens by changing to that
+  disc and starting the console again, so a player who gave both never swaps anything. The menu's Change disc,
+  Reset game and A+B+C+Start do it by hand; save states hold the disc. The launcher finds disc 2 beside disc 1
+  ([docs/DISCS.md](docs/DISCS.md)).
+- Rumble, on by default: a kick when John fires, a shake when he is hurt (more for a harder hit), a strong one
+  when he is killed, and a tap when a monster is killed ([docs/RUMBLE.md](docs/RUMBLE.md)).
+- Controller, on the Controls page: Automatic (the Saturn's 3D Control Pad while the left stick is in use, and
+  the ordinary pad once the d-pad is pressed), Saturn pad, or 3D Control Pad. With the stick, John turns to
+  where it points, as the camera sees the room, and walks there ([docs/CONTROLS.md](docs/CONTROLS.md)).
+- Smooth motion, off by default: 60 or 120 pictures a second from the game's 25, each drawn by the game itself
+  with John and the others part of the way. At 120 the game falls to half its speed while someone walks; 60
+  keeps up ([docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md)).
+- An FPS counter on the Display page: the pictures sent to the screen, the Saturn's frames and the new pictures.
+- No widescreen: the rooms are pictures drawn beforehand, no wider than the screen
+  ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)).
+- The launcher for Windows and Linux: it carries the sources, downloads its build tools once, builds the game
+  from your disc and starts it. Standard or Portable install, updates signed with this project's own key, and
+  `recomplauncher.json` for RecompLauncher, with both discs as inputs ([docs/LAUNCHER.md](docs/LAUNCHER.md)).

@@ -10,12 +10,47 @@ discs), made by static recompilation on [satrecomp](https://github.com/tmcleroy/
 SH-2 code is translated to C++ ahead of time and runs on satrecomp's own machine: no emulator and no
 BIOS image is part of the port.
 
-> **Just started.** The game starts on the PAL machine the toolkit now has, its logos, title and
-> opening movie play, a new game begins, and the first rooms and the first scene play on translated
-> code in runs with no window. See [Status](#status) for what has been looked at.
+> **An early preview, built on your own computer.** The game starts, its logos and opening movie play, a
+> new game begins, and the first rooms and scenes, a save, the elevator, the first monster, a game over and
+> Load Game play on translated code, checked in runs with no window; everything after the first monster has
+> not been looked at. Both discs are used, and the port changes between them by itself. No game is
+> downloaded: on Windows and Linux, [the launcher](https://github.com/desmou/DFRecomp/releases/latest)
+> builds the port on your own computer from this source and your own discs; elsewhere you build it
+> yourself ([Building](#building)). See [Status](#status) for what is wrong and what has not been looked at.
 
 **No game files are included.** You need disc images you made from your own *Deep Fear* (Europe)
 Saturn discs. This project cannot help you find game files.
+
+## What the port adds
+
+Each can be turned off. With everything off the game runs as it did on the Saturn.
+
+- **Both discs, with no swapping.** When the game asks for the other disc (at the end of disc 1, or for a
+  save made on the other disc), the port puts it in and starts again, as changing the disc and pressing
+  A+B+C+Start does on a Saturn. Change disc on the menu's Game page does it by hand
+  ([docs/DISCS.md](docs/DISCS.md)).
+- **Rumble.** The Saturn's pad had no motor, so this is new: a gamepad that can rumble kicks when John
+  fires, shakes when he is hurt (harder the more it hurt), shakes hard when he is killed, and taps when a
+  monster is killed ([docs/RUMBLE.md](docs/RUMBLE.md)). On by default; Rumble on the Controls page of the
+  menu turns it off.
+- **The 3D Control Pad's stick.** The game knows the Saturn's analog pad: John turns to where the stick
+  points, as the camera sees the room, and walks there. Controller, on the Controls page: Automatic (the
+  default: the 3D Control Pad while the left stick is in use, the Saturn's pad once the d-pad is pressed),
+  Saturn pad, or 3D Control Pad ([docs/CONTROLS.md](docs/CONTROLS.md)).
+- **Smooth motion.** 60 pictures a second, or 120 for a screen of 120 Hz, from the game's 25: the game
+  itself draws the pictures in between, with John and the others part of the way, so they move at every
+  refresh and a 60 Hz screen no longer shows them judder. Off by default: Smooth motion on the menu's
+  Display page or in RecompLauncher's settings. The movies, the menus and the people's arms and legs still
+  step as before, and at 120 the game falls to half its speed while someone walks (60 keeps up):
+  [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
+- **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures sent
+  to the screen (FPS, amber), the Saturn's frames (GAME, green, 50 at full speed) and how many of the
+  pictures were new (NEW, blue): 25 in the rooms without smooth motion, 60 or 120 with it while somebody
+  moves. Off by default: FPS counter on the menu's Display page.
+
+Not offered: **widescreen**, because each room is a picture drawn beforehand, no wider than the Saturn's
+screen ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)); and **a 60 Hz mode**, because the game times everything
+in frames of a PAL Saturn and would play 6/5 as fast ([docs/PAL.md](docs/PAL.md)).
 
 ## The discs
 
@@ -29,19 +64,31 @@ Saturn discs. This project cannot help you find game files.
 | Tracks | track 1 data (MODE1/2352), track 2 audio | the same |
 
 Europe's release is a PAL game: it runs at 50 frames a second, and the port gives it a PAL Saturn
-(the toolkit's `video = pal` in `games/deepfear/game.cfg`). Japan's release is not what this is made
-from and has not been tried.
+(the toolkit's `video = pal` in `games/deepfear/game.cfg`). The game is built from disc 1; disc 2 is
+needed from the end of disc 1 on, and is looked for beside disc 1. Japan's release is not what this is
+made from and has not been tried.
 
 ## Status
 
-Seen in runs with no window. Nobody has played it in a window or listened to it yet.
+Seen in runs with no window and in a hidden one, driven by the input recordings in
+`games/deepfear/movies/`. Nobody has played it by hand or listened to it yet.
 
 | | |
 | --- | --- |
-| Start-up | Starts with no BIOS image, on a PAL Saturn (50 frames a second, 313 lines, the picture 320 by 256). |
-| Movies | The TrueMotion and ADX logos, the opening movie and the movie after the first scene play. |
-| Title and new game | The title, its New Game and Option rows, and the loading of a new game. |
-| The game | The ERS Room, the ladder down to the E-Pool with its room card, and the first scene there. |
+| Start-up | Starts with no BIOS image, on a PAL Saturn (50 frames a second, 313 lines, the picture 320 by 256), from either disc. |
+| Movies | The TrueMotion and ADX logos, Sega's logo, the opening movie, the movie under the sea and disc 2's title movie play at the films' full 15 pictures a second, with no picture held back. Measured in the sound written out, the undersea movie's sound and pictures take the same time (frames 4542 to 5303, and 4551 to 5306), and the opening's sound stops with its pictures when Start is pressed. Not listened to. |
+| The game | The title, New Game, the ERS room and its ladder, the E-Pool scene with its voices, the 2F Passageway and its doors, Clancy's scene on the Control Deck and the Lv.1 Navy Key, the ERS sub to the Navy Area, the air running short and the AIR SYSTEM terminal, SAVE GAME, the elevator scene with Mookie, the Glock 17, the first monster (John hurt, the monster killed), the ITEM, WEAPON and map screens. Then Load Game in a new process, a game over and Load Game again. |
+| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 35,700 frames of the three recordings, and two runs alike, with every feature off and with the defaults. Run with `--stats`, the three recordings ran 1,414 million blocks, every one translated and none interpreted. |
+| Discs | Disc 2 started with a disc 1 save asks for disc 1, and the port puts it in; disc 1 with a save that says disc 2 (`tools/devsaves.py`) asks for disc 2, and disc 2 loads the save. Change disc in the menu, Reset and save states (F5, F9) work in a hidden window. The end of disc 1 itself is hours in and has not been reached. |
+| Smooth motion | Off by default; 60 or 120 a second. Measured in pictures written to files: every picture in between is the game's own drawing with the people part of the way, John moves the same step at every tick, and there are none in the movies, the menus or where nobody moved. With it built in and off, the pictures are byte for byte those of a build without it. In a hidden window on a 120 Hz screen, 60 kept full speed (60.00 pictures a second); 120 kept time with the screen while nobody moved, but the game fell to half its speed while John walked (an i9-12900K). Not watched on a real screen. |
+| FPS counter | Off by default. Read in a hidden window while John walked: FPS 49.9, GAME 49.9, NEW 25 with smooth motion off; FPS 59.9, GAME 49.9, NEW 55.9 at 60; FPS 63.5, GAME 26.8, NEW 63.5 at 120. |
+| Rumble | On by default, and can be turned off. Each moment read from the game as it runs, and checked in runs with no window: the hits, shots, death and monster killed in the recordings. Not felt on a real gamepad. |
+| 3D Control Pad | A walk on the stick in `disc_change.txt`: John goes where it points, as the camera shows the room. Not tried with a real gamepad's stick; the 3D Control Pad choice's keys were checked by reading the code. |
+| The launchers | Each built the game from an empty folder from disc 1 and started it with `--play`: the Windows one as RecompLauncher runs it and as a Portable install, and the Linux one on Ubuntu 22.04 under WSL. Not used by hand. |
+
+Only the maintainer can check these, and they have not been checked yet: the sound by ear, a real
+gamepad's rumble and stick, a long session in a window that is seen, and smooth motion on a real 60 Hz and
+120 Hz screen.
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 
@@ -50,11 +97,25 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
   fill (without it the game waited for ever at start-up, then took half a minute to load a room).
 - A PAL Saturn, chosen in `game.cfg`: 50 frames a second of 313 lines, the PAL dot clocks, the VDP2's
   PAL status and Europe's area code. Games without it run exactly as before.
+- A game on several discs: `--other-disc`, one disc in the drive at a time, the drive's disc change, the
+  menu's Change disc, the BIOS's CD player starting the console again from the disc in the drive, and save
+  states that hold the disc.
+- The 3D Control Pad's analog mode, for a game that knows it, and Controller on the Controls page.
+- No widescreen for a game that cannot be wide (`widescreen = no`), and a PAL game's rates in the menu.
+- Smooth motion at 60 and 120 a second on a machine of 50 frames: the pictures in between put at the
+  rate's own ticks.
+
+Rumble, the controller, smooth motion and the FPS counter are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md)
+says how each was made and checked, what was left out and why, and what else the game could have.
+
+Not looked at yet: everything after the first monster, the bosses, the end of disc 1 and disc 2's own
+story, the CD audio track. The game draws nothing in the VDP1 modes the graphics card leaves out (shadow,
+half transparency), and no mesh.
 
 ## The launcher
 
 `python launcher/package.py` makes one program for Windows and one for Linux that carry this
-repository's sources, build the game from your own disc on your PC (in about six minutes, with the
+repository's sources, build the game from your own discs on your PC (in about six minutes, with the
 build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
 [release](https://github.com/desmou/DFRecomp/releases) holds, with `recomplauncher.json` for
 [RecompLauncher](https://recomplauncher.com). The
@@ -94,7 +155,7 @@ python tools/dev.py build
 python tools/dev.py record -- --headless --frames 25100 --movie games/deepfear/movies/new_game.txt
 python tools/dev.py record -- --headless --frames 6700 --movie games/deepfear/movies/load_game.txt
 python tools/dev.py record -- --disc "Deep Fear (Europe) (Disc 2).cue" --other-disc "Deep Fear (Europe) (Disc 1).cue" \
-    --headless --frames 3600 --movie games/deepfear/movies/disc_change.txt
+    --headless --frames 3900 --movie games/deepfear/movies/disc_change.txt
 python tools/dev.py build
 python tools/dev.py check all
 python tools/dev.py run
@@ -106,7 +167,7 @@ With make (Linux, macOS, MSYS2):
 make                                          # build/deepfear/deepfear (interpreter only at first)
 make record ARGS="--headless --frames 25100 --movie games/deepfear/movies/new_game.txt"
 make record ARGS="--headless --frames 6700 --movie games/deepfear/movies/load_game.txt"
-make record DISC="Deep Fear (Europe) (Disc 2).cue" ARGS="--other-disc 'Deep Fear (Europe) (Disc 1).cue' --headless --frames 3600 --movie games/deepfear/movies/disc_change.txt"
+make record DISC="Deep Fear (Europe) (Disc 2).cue" ARGS="--other-disc 'Deep Fear (Europe) (Disc 1).cue' --headless --frames 3900 --movie games/deepfear/movies/disc_change.txt"
 make                                          # translate what was recorded, and rebuild
 make check FRAMES=9000 MOVIE=games/deepfear/movies/new_game.txt
 make run                                      # play, in a window
@@ -131,6 +192,7 @@ to `build/deepfear/`. Both are made from the game and are never committed.
 | `games/deepfear/` | `game.cfg` (the disc this is made from), `src/` (what the port has of its own) and `movies/` (input recordings for recording code and for the checks) |
 | `satrecomp/` | A copy of the toolkit, made by its `tools/sync-toolkit.sh`. Never changed here: changes go to the toolkit's own repository and are copied in. `satrecomp/COMMIT` says which commit it is. |
 | `tools/dev.py` | The build steps for a system without make |
+| `tools/devsaves.py` | A disc 2 save made from a disc 1 one, for checking the change from disc 1 to disc 2 (kept in `work/`) |
 | `tools/audit.sh` | Checks that nothing from the game is committed |
 | `scripts/` | A player's setup: the build tools, then the build from the disc (`build_game.py`) |
 | `launcher/` | The launchers for Windows and Linux, and `package.py`, which makes them |

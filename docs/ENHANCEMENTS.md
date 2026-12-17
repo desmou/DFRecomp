@@ -58,6 +58,11 @@ taken:
   game draw each picture in between itself (`Game::betweenRuns`). Here the people are 3D models drawn over a
   picture of the room, so only STHA's way applies.
 - **Widescreen: neither.** Both offer it. This game's rooms cannot be wider ([WIDESCREEN.md](WIDESCREEN.md)).
+- **The launchers: STHA's, with their own look.** The Win32 and Linux launchers are STHA's, with disc 2 found
+  beside disc 1, the Controller setting, and the widescreen option left out. Their artwork is new and drawn
+  in code, as STHA's crystal is: the icon (`launcher/launcher_icon.py`) and the Home page are a porthole on deep
+  water, with light from above, bubbles, a warning lamp and a depth gauge, in dark teal with a lamp's orange.
+  Nothing in them is taken from the game.
 - **The README and the documents: STHA's.** The README follows STHA's voice and its order of sections, and this
   file follows STHA's `docs/ENHANCEMENTS.md`. The documents for each feature are named as both ports name them.
 

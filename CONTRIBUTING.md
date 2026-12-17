@@ -40,11 +40,12 @@ python tools/dev.py check all --off    # the same with every feature off
 Each must say OK twice: the interpreter and the translated code give the same state for every frame,
 and two runs are alike. `new_game.txt` is 25,100 frames long (power on to the first fight and the menus
 after it) and `load_game.txt` 6,700 (that game's save loaded at the title of a new run, a game over, and
-Load Game again); `disc_change.txt` 3,600 (power on from disc 2, that save loaded there, the port putting
-disc 1 in, and the save loaded again on disc 1). `load_game.txt` starts from the backup memory that
-`new_game.txt` leaves, and `disc_change.txt` from the one both leave, which `dev.py` makes first; with
-make, give it as `BACKUP=` (`make check` passes it to `check.sh`, and `OTHER_DISC=` the disc beside). A
-change to what happens past the title is checked with all of them. `disc_change.txt` needs disc 2:
+Load Game again); `disc_change.txt` 3,900 (power on from disc 2, that save loaded there, the port putting
+disc 1 in, the save loaded again on disc 1, and a walk on the 3D Control Pad's stick). `load_game.txt`
+starts from the backup memory that `new_game.txt` leaves, and `disc_change.txt` from the one both
+leave, which `dev.py` makes first; with make, give it as `BACKUP=` (`make check` passes it to
+`check.sh`, and `OTHER_DISC=` the disc beside). A change to what happens past the title is checked with
+all of them. `disc_change.txt` needs disc 2:
 `dev.py` finds it beside disc 1, and leaves the recording out, saying so, when it is not there.
 
 ## License
