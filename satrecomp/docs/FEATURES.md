@@ -382,6 +382,11 @@ hardware's picture, black at the sides, when the game says so frame by frame (`G
 staff roll). The other way round, a screen with no 3D floor is shown wide when the game says so frame by frame
 (`Game::wideScene`): for a game whose sources fill what the sides then show.
 
+A game that cannot be shown wider at all says so in its `game.cfg`, `widescreen = no`: one whose scenes are
+pictures drawn beforehand, no wider than the hardware's picture (Deep Fear's rooms are pictures 336 dots across,
+for a picture of 320), so that the sides would have nothing of the scene. The port then offers no widescreen
+row, `--widescreen` gives a 4:3 picture (and says so), and the launcher shows no widescreen switch.
+
 ## The Display page
 
 How the picture is put in the window (`port/main.cpp` registers these for every game; the first choice of each is
@@ -425,6 +430,15 @@ how the port always drew it):
   VIDEO.md, Drawn by the game itself). Its newest picture is seen a frame later, each picture in between costs
   about two frames' work again (the frames that made the picture, run again), and it is not offered with
   run-ahead at the same time: run-ahead on, it is off.
+  On a machine whose frames do not go a whole number of times into 60 or 120 (a PAL game, game.cfg's
+  `video = pal`: 50 frames a second), the pictures go up at the rate's own ticks instead
+  (`Port::SmoothTicksPerFrame`, `SmoothTicks`): at 60, 1 or 2 in a frame, at 120, 2 or 3. Each is drawn by the
+  game at its tick's moment, as far from the picture before to the new one as the tick is into the frames the
+  new picture is on display for (from the swap that shows it, `Gpu::DrawnSwapDelay`), so the moments go evenly
+  with the ticks whatever the two rates are; the frames' own pictures are not shown while those are. Its newest
+  picture is seen as many frames later as made it (two for a game of 25 pictures a second), and each tick costs
+  a run of those frames. On a screen of the rate chosen (within a hundredth) it keeps time with the screen as
+  above: the game at the screen's rate over the one chosen, 100% at 60.00 Hz and 99.9% at 59.94 Hz.
   For tests: `SATRECOMP_PRESENT_LOG=1` says every 600 pictures how far apart they went up;
   `SATRECOMP_PRESENT_BURST=1` puts twelve up running, once, and says how long each took (those that took no
   time found the queue empty); `SATRECOMP_NO_REFRESH_WAIT=1` uses the queue on Windows too;
@@ -484,3 +498,24 @@ The window fills in `Look()` (`runtime/game.h`) every frame: a gamepad's right s
 U and O unless a player gave one to the game. Nothing else reads them, so a game's free camera can use them while
 the game gets its input as always (Fighting Vipers: `games/fighting_vipers/src/camera.cpp`).
 
+
+## The 3D Control Pad
+
+A game whose sources set `Game::analogPad` (`runtime/game.h`: the feature's description, what the game does with
+the stick) knows the 3D Control Pad's analog mode, and the port offers Controller (the Controls page): Automatic
+(the first choice, so a settings.ini without it has it), Saturn pad, or 3D Control Pad. Automatic: while a
+player's left stick is pushed (and for 0.6 s after it is let go) the game is given a 3D
+Control Pad in analog mode in that port (the SMPC's peripheral ID 0x16, six bytes: the buttons, then the stick's x
+and y, 0x80 in the middle, and the right and left triggers, 0 to 0xFF), and the digital pad otherwise; pressing the
+d-pad, or a key for a direction, gives it the digital pad at once. So the pad's mode switch is worked for the
+player, as a game in analog mode leaves the d-pad aside. A stick that is pushed is never exactly in the middle on
+either axis, as a real pad's is not (Deep Fear takes an axis at 0x80 for a stick at rest). A trigger is as far as
+it is pressed, or all the way while the pad's L or R is held. Saturn pad: the stick is the d-pad, as it always
+was. 3D Control Pad: the game is given the 3D Control Pad in analog mode always, the keys alone too; with the stick
+at rest the d-pad and the keys for the directions push it all the way, as the game leaves the d-pad's own bits
+aside (`Port::stick`, `Machine::readAnalog`, `frontend_sdl.cpp`, `ReadStick`).
+
+An input recording made while it is in use has two more columns on every line, each player's stick (`-` for the
+digital pad, or x, y, r and l in two hex digits each), and plays back the same whatever the choice;
+recordings without them are of the digital pad throughout. A game without `Game::analogPad` is given the digital
+pad always.

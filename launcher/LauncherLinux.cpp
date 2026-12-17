@@ -66,10 +66,11 @@ const char* const releases = "https://github.com/desmou/DFRecomp/releases/latest
 struct Options {
     fs::path disc;
     fs::path other; // (the other disc, when RecompLauncher gives it: --other-disc; otherwise looked for beside disc)
-    bool widescreen = false, fullscreen = false;
+    bool fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
-    // Smooth motion: 0 off, 1 60 pictures a second, 2 120
-    int vsync = -1, scaling = -1, smooth = -1;
+    // Smooth motion: 0 off, 1 60 pictures a second, 2 120 (at the screen's refreshes: the game's frames are 50)
+    // Controller: 0 Automatic, 1 the Saturn's pad, 2 the 3D Control Pad
+    int vsync = -1, scaling = -1, smooth = -1, controller = -1;
 };
 // The last lines of a setup's log.
 struct Tail {
@@ -174,13 +175,11 @@ Options read_options() {
         const std::string key = line.substr(0, equals), value = line.substr(equals + 1);
         if (key == "disc") o.disc = value;
         else if (key == "fullscreen") o.fullscreen = value == "1";
-        else if (key == "widescreen") o.widescreen = value == "1";
     }
     return o;
 }
 void save_options() {
-    write_setting(data / "launcher.ini", "disc=" + options.disc.string() + "\nfullscreen=" + (options.fullscreen ? "1" : "0") +
-                                              "\nwidescreen=" + (options.widescreen ? "1" : "0") + "\n");
+    write_setting(data / "launcher.ini", "disc=" + options.disc.string() + "\nfullscreen=" + (options.fullscreen ? "1" : "0") + "\n");
 }
 bool have_disc(const Options& o) {
     std::error_code ec;
@@ -366,19 +365,19 @@ int prepare_content(const std::vector<std::string>& args) {
 std::vector<std::string> game(const Options& o) {
     if (!built(region)) throw std::runtime_error("Set the game up from your disc first.");
     if (!have_disc(o))
-        throw std::runtime_error("Choose your Deep Fear (Europe) Saturn disc images first: the game reads it while you play.");
+        throw std::runtime_error("Choose your Deep Fear (Europe) Saturn disc images first: the game reads them while you play.");
     fs::create_directories(data / "saves");
     // (its own files are named from the Data folder, which it is started in)
     std::vector<std::string> args{game_program(region).string(), "--disc", fs::absolute(o.disc).string(), "--backup",
                                   "saves/backup.bin", "--settings", "settings.ini"};
     // (the other disc, which the game asks for at the end of disc 1, or for a save of the other disc)
     if (const fs::path other = beside_disc(o); !other.empty()) args.insert(args.end(), {"--other-disc", fs::absolute(other).string()});
-    if (o.widescreen) args.emplace_back("--widescreen");
     if (o.fullscreen) args.emplace_back("--fullscreen");
     std::string features;
     if (o.vsync >= 0) features += ",display_vsync=" + std::to_string(o.vsync);
     if (o.scaling >= 0) features += ",display_scaling=" + std::to_string(o.scaling);
     if (o.smooth >= 0) features += ",smooth_motion=" + std::to_string(o.smooth);
+    if (o.controller >= 0) features += ",analog_pad=" + std::to_string(o.controller);
     if (!features.empty()) args.insert(args.end(), {"--features", features.substr(1)});
     return args;
 }
@@ -392,7 +391,7 @@ int play(const std::vector<std::string>& args) {
         else if (arg.rfind("--other-disc=", 0) == 0) o.other = arg.substr(13);
         else if (arg == "--fullscreen") o.fullscreen = true;
         else if (arg == "--windowed") o.fullscreen = false;
-        else if (arg == "--aspect=16:9" || arg == "--aspect=4:3") o.widescreen = arg == "--aspect=16:9";
+        else if (arg == "--aspect=16:9" || arg == "--aspect=4:3") continue; // (always 4:3: the game cannot be wide)
         else if (arg == "--scaling=menu") o.scaling = -1;
         else if (arg == "--scaling=sharp") o.scaling = 0;
         else if (arg == "--scaling=whole") o.scaling = 1;
@@ -403,6 +402,10 @@ int play(const std::vector<std::string>& args) {
         else if (arg == "--smooth-motion=off") o.smooth = 0;
         else if (arg == "--smooth-motion=60") o.smooth = 1;
         else if (arg == "--smooth-motion=120") o.smooth = 2;
+        else if (arg == "--controller=menu") o.controller = -1;
+        else if (arg == "--controller=automatic") o.controller = 0;
+        else if (arg == "--controller=saturn") o.controller = 1;
+        else if (arg == "--controller=3d") o.controller = 2;
         else throw std::runtime_error("Unsupported Play option. Review your launch options.");
     }
     start(game(o), false);
@@ -580,8 +583,7 @@ void frame(SDL_Renderer* renderer, float width, float height) {
 
     if (page == Page::Options) {
         bool changed = false;
-        changed |= view::checkbox("Widescreen (16:9, experimental)", &options.widescreen, 376, 128, 245, idle);
-        changed |= view::checkbox("Start in full screen", &options.fullscreen, 657, 128, 260, idle);
+        changed |= view::checkbox("Start in full screen", &options.fullscreen, 376, 128, 260, idle);
         view::label("This is used the next time the game starts. The rest of its options (the picture, the sound, run-ahead, "
                     "the keys and gamepads) are in the port's own menu: press Esc while playing.",
                     376, 176, 560, 66);

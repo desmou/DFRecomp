@@ -23,10 +23,13 @@ check "nothing made from the game (block lists, translated code, memory dumps)" 
     "$(grep -E '(^|/)(work|build)/|(^|/)blocks[^/]*\.txt$|blocks_[0-9]+\.cpp$|decode\.bin$|(^|/)gen(-ref)?/|\.(dump|ram)$' "$LIST" || true)"
 check "no pictures, sound or video" \
     "$(grep -iE '\.(png|jpe?g|gif|bmp|ppm|webp|mp4|mov|webm|avi|wav|ogg|mp3|flac)$' "$LIST" || true)"
-# (an input recording is lines of a frame number and two words of buttons, with comments)
+# (an input recording is lines of a frame number and two words of buttons, with comments; with the 3D Control Pad's
+# stick, two sticks more: - or four bytes, x y r l)
 movies=""
 for file in $(grep -E '(^|/)movies/' "$LIST" || true); do
-    if grep -qvE '^(#.*|[0-9]+ [0-9a-fA-F]{4} [0-9a-fA-F]{4}|)$' "$file"; then movies="$movies$file "; fi
+    if grep -qvE '^(#.*|[0-9]+ [0-9a-fA-F]{4} [0-9a-fA-F]{4}( (-|[0-9a-fA-F]{8}) (-|[0-9a-fA-F]{8}))?|)$' "$file"; then
+        movies="$movies$file "
+    fi
 done
 check "the input recordings are button presses only" "$movies"
 check "no home folder paths" "$(grep_files -e '/Users/[a-z]' -e '/home/[a-z]+/' -e 'C:\\\\Users\\\\[a-z]' -e 'C:/Users/[a-z]' || true)"

@@ -31,7 +31,7 @@
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/b9bd5df283ce00e6/MK-81804/ready"]
+    "done": ["{data}/Installations/38155b4cba9ba0f2/MK-81804/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -53,27 +53,29 @@
       ]
     },
     {
-      "id": "aspect",
-      "label": "Aspect ratio",
-      "group": "Display",
-      "help": "Widescreen is experimental: the dungeons, battles and 3D scenes show more at the sides, where parts of the game were never made to be seen (the battles' rooms end there).",
-      "in": "args",
-      "choices": [
-        {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
-        {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
-      ]
-    },
-    {
       "id": "smooth",
       "label": "Smooth motion",
       "group": "Display",
-      "help": "Pictures in between the game's own 30 a second, drawn by the game with the camera part of the way, so walking, turning and the battles' camera go smoothly. 120 needs a fast computer and a screen of 120 Hz or more. Not with run-ahead. The game itself still runs as on the Saturn.",
+      "help": "A picture at each refresh of a 60 Hz or 120 Hz screen, drawn by the game with John and the others in the room part of the way between its own 25 pictures a second, so that a game of 50 frames a second moves smoothly on it. The rooms are pictures from fixed cameras and stay as they are. What moves is seen 1/25 s later. 120 needs a fast computer, and in the rooms with someone walking it is more than one keeps up with (the game slows down). Not with run-ahead. The game itself still runs as on the Saturn.",
       "in": "args",
       "choices": [
         {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
         {"label": "Off", "args": ["--smooth-motion=off"]},
         {"label": "60 a second", "args": ["--smooth-motion=60"]},
         {"label": "120 a second", "args": ["--smooth-motion=120"]}
+      ]
+    },
+    {
+      "id": "controller",
+      "label": "Controller",
+      "group": "Controls",
+      "help": "Automatic gives the game the Saturn's 3D Control Pad while the left stick is in use (John turns to where it points and walks there) and the Saturn's pad once the d-pad is pressed. Saturn pad: the stick is the d-pad. 3D Control Pad: always the 3D Control Pad; the d-pad and the keys push its stick.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": ["--controller=menu"]},
+        {"label": "Automatic", "args": ["--controller=automatic"]},
+        {"label": "Saturn pad", "args": ["--controller=saturn"]},
+        {"label": "3D Control Pad", "args": ["--controller=3d"]}
       ]
     },
     {

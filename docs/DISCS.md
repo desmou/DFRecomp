@@ -67,6 +67,17 @@ its picture, the port is asked for that disc, puts it in and starts the console 
 frame. The "insert disc 2" screen calls it after the game's save, so nothing is lost. The game's own code
 runs as it is.
 
-Not tested: the "insert disc 2" screen itself, which needs the end of disc 1 (hours in) or a disc 2 save,
-and neither is in a recording yet. It is the same routine and the same answer as the "insert disc 1"
-screen that `disc_change.txt` plays, with the other picture.
+## Checked
+
+- **From disc 2 to disc 1:** `disc_change.txt`, in `python tools/dev.py check all`: a disc 1 save loaded on
+  disc 2, the port puts disc 1 in, and disc 1's Load Game goes on at the Navy Area.
+- **From disc 1 to disc 2:** the end of disc 1 is hours in, and no disc 2 save is in a recording. The game
+  keeps in each save the number of the disc it was made on (the byte at `0x0A0A` of the save's data), and
+  compares it with the disc in the drive as it loads; so `python tools/dev.py check all`, then
+  `python tools/devsaves.py check`, makes a copy of the backup memory in which the save says disc 2 (in
+  `work/`, never committed), starts disc 1 with it and plays `disc_change.txt`. The game shows "insert
+  disc 2", the port puts disc 2 in and starts the console again, disc 2's Load Game reads the save and
+  play goes on at the Navy Area on disc 2. What the game saves for disc 2 at the end of disc 1 is not
+  known, so that save itself has not been loaded.
+- **The menu's Change disc**, **Reset game**, and **save states** holding the disc: see the README's
+  Status.

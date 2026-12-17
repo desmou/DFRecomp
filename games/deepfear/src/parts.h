@@ -4,6 +4,8 @@
 
 namespace deepfear {
 
-void RegisterDiscs(); // discs.cpp
+void RegisterDiscs();  // discs.cpp
+void RegisterRumble();     // rumble.cpp
+void RegisterMotion();     // motion.cpp
 
 } // namespace deepfear

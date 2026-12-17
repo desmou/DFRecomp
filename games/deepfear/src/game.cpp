@@ -22,13 +22,19 @@ void CountFrame() {
 } // namespace
 
 void RegisterGame() {
+    // (the game takes the 3D Control Pad in analog mode: in play, John turns to where its stick points, as the camera
+    // sees it, and walks there; in the menus the stick is the d-pad)
+    TheGame().analogPad = "The gamepad's left stick as the Saturn's 3D Control Pad's: John turns to where it points, as the "
+                          "camera sees it, and walks there, in place of turning with left and right and walking with up.";
     deepfear::RegisterDiscs();
+    deepfear::RegisterMotion();
     if (const char *every = std::getenv("DF_FRAME_PROGRESS")) {
         g_every = std::strtoull(every, nullptr, 10);
         if (g_every > 0) {
             TheGame().frame = CountFrame;
         }
     }
+    deepfear::RegisterRumble(); // (after the line above: it runs that Game::frame too)
 }
 
 } // namespace satrecomp

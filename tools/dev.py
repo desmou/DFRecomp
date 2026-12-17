@@ -43,7 +43,7 @@ GEN_REGIONS = ["--region", "00200000-00300000", "--region", "06002000-08000000"]
 # The input recordings a fresh tree is prepared with, how many frames each is run for, and the disc each starts
 # from. They are played in turn from one backup memory, empty at first: load_game.txt and disc_change.txt load the
 # save that new_game.txt makes. disc_change.txt needs disc 2 (and disc 1 beside it), and is left out without it.
-RECORDINGS = [("new_game.txt", 25100, 1), ("load_game.txt", 6700, 1), ("disc_change.txt", 3600, 2)]
+RECORDINGS = [("new_game.txt", 25100, 1), ("load_game.txt", 6700, 1), ("disc_change.txt", 3900, 2)]
 SYNC = bytes([0] + [0xFF] * 10 + [0])
 # (Windows: no need of the compiler's runtime libraries beside the programs)
 LINK = ["-DCMAKE_EXE_LINKER_FLAGS=-static"] if os.name == "nt" else []
@@ -179,10 +179,20 @@ class Build:
             self.play(discs, ["--headless", "--frames", str(frames), "--movie", f"games/{GAME}/movies/{name}", *extra],
                       backup, start)
 
-    def feature_names(self):
+    def features_off(self):
+        """Each feature as on the Saturn: its choice named Off (rumble's is not its first), the Saturn's pad for the
+        controller, or else its first"""
         listing = subprocess.run([os.path.join(ROOT, self.port), "--list-features"], cwd=ROOT, check=True,
                                  capture_output=True, text=True).stdout
-        return [line.split("\t")[0] for line in listing.splitlines() if line.strip()]
+        off = []
+        for line in listing.splitlines():
+            if not line.strip():
+                continue
+            fields = line.split("\t")
+            choices = fields[-1].split("|") if len(fields) >= 6 else []
+            saturn = [i for i, choice in enumerate(choices) if choice == "Off" or choice.startswith("Saturn")]
+            off.append(f"{fields[0]}={saturn[0]}" if saturn else "-" + fields[0])
+        return off
 
     def check(self, discs, frames, movie, args="", start=1):
         sh = shutil.which("sh") or shutil.which("bash")
@@ -255,7 +265,7 @@ def main():
         build.build()
         if args.rest and args.rest[0] == "all":
             off = args.off
-            features = "--features " + ",".join("-" + name for name in build.feature_names()) if off else ""
+            features = "--features " + ",".join(build.features_off()) if off else ""
             discs = find_discs(find_disc(args.disc))
             for name, frames, start in RECORDINGS:
                 if start not in discs:
