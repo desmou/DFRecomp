@@ -1,0 +1,40 @@
+# Power on with the backup memory new_game.txt leaves (dev.py and the launcher's build run the two in turn,
+# sharing one): Load Game at the title, its one file, YES. Back at the Navy Area's air terminal, the walk to
+# the elevator, its scene skipped with Start at once, the Glock 17 (A), and no shot fired: the monster kills
+# John. GAME OVER, the game starts again from its logos, and Load Game continues from the save.
+# 6700 frames.
+# satrecomp input movie: frame pad1 pad2 (pressed bits, hex)
+700 0800 0000
+706 0000 0000
+800 2000 0000
+806 0000 0000
+900 0800 0000
+906 0000 0000
+1150 0400 0000
+1156 0000 0000
+1230 0400 0000
+1236 0000 0000
+1535 4000 0000
+1565 0000 0000
+1570 1100 0000
+1820 0000 0000
+1830 4000 0000
+1860 0000 0000
+1865 1100 0000
+2040 0000 0000
+2060 0200 0000
+2066 0000 0000
+2250 0800 0000
+2256 0000 0000
+2430 0400 0000
+2436 0000 0000
+5720 0800 0000
+5726 0000 0000
+5820 2000 0000
+5826 0000 0000
+5920 0800 0000
+5926 0000 0000
+6170 0400 0000
+6176 0000 0000
+6250 0400 0000
+6256 0000 0000

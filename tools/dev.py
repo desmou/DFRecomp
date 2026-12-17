@@ -11,6 +11,8 @@
   python tools/dev.py run [-- ARGS]           run it (windowed)
   python tools/dev.py record [-- ARGS]        run it and add every block of code it reaches to the block database
   python tools/dev.py check [FRAMES] [MOVIE]  interpreter against translated code, and two runs alike
+  python tools/dev.py check all [--off]       the same for every recording, each for its frames (--off: with
+                                              every feature off; otherwise as they are by default)
 
 Options: --sr PATH   the toolkit (default: satrecomp, the copy in this repository). ../satrecomp builds
                      against a clone of the toolkit instead, into build/<game>-dev.
@@ -37,8 +39,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = "deepfear"
 # Blocks to translate: the game's own code (work RAM above the BIOS's area), as build.mk has it
 GEN_REGIONS = ["--region", "00200000-00300000", "--region", "06002000-08000000"]
-# The input recordings a fresh tree is prepared with, and how many frames each is run for
-RECORDINGS = []  # (the opening recording is added in step 3)
+# The input recordings a fresh tree is prepared with, and how many frames each is run for. They are played in
+# turn from one backup memory, empty at first: load_game.txt loads the save that new_game.txt makes.
+RECORDINGS = [("new_game.txt", 25100), ("load_game.txt", 6700)]
 # (Windows: no need of the compiler's runtime libraries beside the programs)
 LINK = ["-DCMAKE_EXE_LINKER_FLAGS=-static"] if os.name == "nt" else []
 
@@ -113,16 +116,39 @@ class Build:
              f"-DGAME_VERSION={version}", f"-DUPDATE_REPO={self.cfg('update_repo')}", *LINK], quiet=True)
         run(["cmake", "--build", f"{self.dir}/launcher"])
 
-    def play(self, disc, extra):
-        run([os.path.join(ROOT, self.port), "--disc", disc, "--backup", f"{self.work}/backup.bin", *extra])
+    def play(self, disc, extra, backup=None):
+        run([os.path.join(ROOT, self.port), "--disc", disc, "--backup", backup or f"{self.work}/backup.bin", *extra])
 
-    def check(self, disc, frames, movie):
+    def play_recordings(self, disc, before, backup, extra=()):
+        # The recordings up to 'before' (all of them if it is None) in turn, from an empty backup memory
+        if os.path.exists(os.path.join(ROOT, backup)):
+            os.remove(os.path.join(ROOT, backup))
+        for name, frames in RECORDINGS:
+            if name == before:
+                return
+            say(f"playing {name} ({frames} frames, no window)")
+            self.play(disc, ["--headless", "--frames", str(frames), "--movie", f"games/{GAME}/movies/{name}", *extra],
+                      backup)
+
+    def feature_names(self):
+        listing = subprocess.run([os.path.join(ROOT, self.port), "--list-features"], cwd=ROOT, check=True,
+                                 capture_output=True, text=True).stdout
+        return [line.split("\t")[0] for line in listing.splitlines() if line.strip()]
+
+    def check(self, disc, frames, movie, args=""):
         sh = shutil.which("sh") or shutil.which("bash")
         if not sh:
             sys.exit("dev.py: 'check' runs the toolkit's check.sh, which needs a POSIX sh on PATH (Git Bash has one)")
         if self.sr == "satrecomp":
             run([sh, "satrecomp/tools/sync-toolkit.sh", "--check"])
-        env = dict(os.environ, GAME=GAME, B=self.dir, DISC=disc, SR=self.sr)
+        env = dict(os.environ, GAME=GAME, B=self.dir, DISC=disc, SR=self.sr, ARGS=args)
+        # A recording that loads what an earlier one saved starts from the backup memory those leave
+        name = os.path.basename(movie)
+        if movie and name in [n for n, _ in RECORDINGS[1:]]:
+            backup = f"{self.work}/check/{os.path.splitext(name)[0]}_start.bup"
+            os.makedirs(os.path.join(ROOT, self.work, "check"), exist_ok=True)
+            self.play_recordings(disc, name, backup, args.split())
+            env["BACKUP"] = backup
         run([sh, f"{self.sr}/tools/check.sh", str(frames), movie], env=env)
 
 
@@ -131,6 +157,7 @@ def main():
     parser.add_argument("--sr", default="satrecomp")
     parser.add_argument("--disc")
     parser.add_argument("command", choices=["prepare", "launcher", "build", "run", "record", "check"])
+    parser.add_argument("--off", action="store_true", help="check all: with every feature off")
     parser.add_argument("rest", nargs="*")
     argv = sys.argv[1:]
     extra = []
@@ -144,10 +171,14 @@ def main():
         disc = find_disc(args.disc)
         say("building (the game's code runs in the interpreter until it has been recorded)")
         build.build()
+        # (in turn, from one backup memory, empty at first: a later recording loads what an earlier one saved)
+        backup = f"{build.work}/recording-backup.bin"
+        if os.path.exists(os.path.join(ROOT, backup)):
+            os.remove(os.path.join(ROOT, backup))
         for name, frames in RECORDINGS:
             say(f"recording the code that {name} reaches ({frames} frames, no window)")
             build.play(disc, ["--record-blocks", build.blocks, "--headless", "--frames", str(frames), "--movie",
-                              f"games/{GAME}/movies/{name}"])
+                              f"games/{GAME}/movies/{name}"], backup)
         say("building again, with that code translated")
         build.build()
         say("building the launcher")
@@ -167,6 +198,13 @@ def main():
         build.play(find_disc(args.disc), ["--record-blocks", build.blocks, "--stats", *extra])
     elif args.command == "check":
         build.build()
+        if args.rest and args.rest[0] == "all":
+            off = args.off
+            features = "--features " + ",".join("-" + name for name in build.feature_names()) if off else ""
+            for name, frames in RECORDINGS:
+                say(f"checking {name} ({frames} frames{', every feature off' if off else ''})")
+                build.check(find_disc(args.disc), frames, f"games/{GAME}/movies/{name}", features)
+            return
         frames = args.rest[0] if args.rest else "3000"
         movie = args.rest[1] if len(args.rest) > 1 else ""
         build.check(find_disc(args.disc), frames, movie)

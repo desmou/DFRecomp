@@ -32,13 +32,17 @@ so does an input recording that leads to it (`--record FILE` when the game is st
 The game cannot run in CI, which has no disc. On your own computer, with your disc:
 
 ```sh
-python tools/dev.py check 9000 games/deepfear/movies/title_and_opening.txt
-# or: make check FRAMES=9000 MOVIE=games/deepfear/movies/title_and_opening.txt
+python tools/dev.py check all          # each recording, each for all its frames
+python tools/dev.py check all --off    # the same with every feature off
+# or one: python tools/dev.py check 9000 games/deepfear/movies/new_game.txt
 ```
 
-It must say OK twice: the interpreter and the translated code give the same state for every frame,
-and two runs are alike. The recording is 27,000 frames long (power on to a walk in the first mine);
-a change to what happens past the title is checked with all of it.
+Each must say OK twice: the interpreter and the translated code give the same state for every frame,
+and two runs are alike. `new_game.txt` is 25,100 frames long (power on to the first fight and the menus
+after it) and `load_game.txt` 6,700 (that game's save loaded at the title of a new run, a game over, and
+Load Game again). `load_game.txt` starts from the backup memory that `new_game.txt` leaves, which
+`dev.py` makes first; with make, give it as `BACKUP=` (`make check` passes it to `check.sh`). A change to
+what happens past the title is checked with all of both.
 
 ## License
 

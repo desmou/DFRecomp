@@ -91,9 +91,10 @@ or step by step:
 
 ```sh
 python tools/dev.py build
-python tools/dev.py record -- --headless --frames 39300 --movie games/deepfear/movies/title_and_opening.txt
+python tools/dev.py record -- --headless --frames 25100 --movie games/deepfear/movies/new_game.txt
+python tools/dev.py record -- --headless --frames 6700 --movie games/deepfear/movies/load_game.txt
 python tools/dev.py build
-python tools/dev.py check 9000 games/deepfear/movies/title_and_opening.txt
+python tools/dev.py check all
 python tools/dev.py run
 ```
 
@@ -101,11 +102,17 @@ With make (Linux, macOS, MSYS2):
 
 ```sh
 make                                          # build/deepfear/deepfear (interpreter only at first)
-make record ARGS="--headless --frames 39300 --movie games/deepfear/movies/title_and_opening.txt"
+make record ARGS="--headless --frames 25100 --movie games/deepfear/movies/new_game.txt"
+make record ARGS="--headless --frames 6700 --movie games/deepfear/movies/load_game.txt"
 make                                          # translate what was recorded, and rebuild
-make check FRAMES=9000 MOVIE=games/deepfear/movies/title_and_opening.txt
+make check FRAMES=9000 MOVIE=games/deepfear/movies/new_game.txt
 make run                                      # play, in a window
 ```
+
+The two recordings are played in that order from no saves: `load_game.txt` loads at the title the
+save that `new_game.txt` makes at the Navy Area's air terminal. `record` keeps saves in
+`work/deepfear/backup.bin`, so move that file aside first if you have played; `prepare` and the
+launcher's build use a backup memory of their own, empty at the start.
 
 Generated files go to `work/deepfear/` (the block database, the translated C++, saves) and builds
 to `build/deepfear/`. Both are made from the game and are never committed.

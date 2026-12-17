@@ -326,15 +326,20 @@ def main():
             progress(0.03, "Preparing the build")
             generate()
             build("Building the game", 0.06, BUILT)
-            # (the recordings share out their part of the bar by their frames)
+            # (the recordings share out their part of the bar by their frames; they are played in turn from one
+            # backup memory, empty at first, as a later one loads what an earlier one saved)
             total, played = sum(frames for _, frames in RECORDINGS), 0
+            backup = work / "recording-backup.bin"
+            backup.unlink(missing_ok=True)
             for name, frames in RECORDINGS:
                 low = BUILT + (FOUND - BUILT) * played / total
                 high = BUILT + (FOUND - BUILT) * (played + frames) / total
                 progress(low, "Finding the game's code on your disc")
-                run([exe, "--disc", image, "--record-blocks", blocks, "--headless", "--frames", str(frames), "--movie",
-                     ROOT / "games" / GAME / "movies" / name], "Finding the game's code on your disc", low, high, region, frames)
+                run([exe, "--disc", image, "--backup", backup, "--record-blocks", blocks, "--headless", "--frames", str(frames),
+                     "--movie", ROOT / "games" / GAME / "movies" / name], "Finding the game's code on your disc", low, high,
+                    region, frames)
                 played += frames
+            backup.unlink(missing_ok=True)
             if not blocks.is_file() or blocks.stat().st_size == 0:
                 raise ValueError("No code of the game was found: the game did not start from this disc image.")
             progress(FOUND, "Translating the game's code")
