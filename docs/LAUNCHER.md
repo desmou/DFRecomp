@@ -44,8 +44,8 @@ into each is the files git tracks here that a player's build or the Read me butt
    same folder, a folder in it, or a folder beside it), told apart by its header, and the line on the
    Home page says whether it was found. The game is built from disc 1. Without disc 2 the game plays to
    the end of disc 1 and then asks for it ([DISCS.md](DISCS.md)).
-3. Waits while the game is built: about six minutes on a fast PC once the build tools are there (5 min 38 s
-   on an i9-12900K), most of it the game playing its three input recordings to find its code
+3. Waits while the game is built: about six minutes on a fast PC once the build tools are there (5 min 55 s
+   on an i9-12900K), most of it the game playing its four input recordings to find its code
    (`scripts/build_game.py`). The window shows how far it is.
 4. Clicks **Play**.
 
@@ -180,9 +180,9 @@ Neither shows a window. `DF_DATA` names another folder than `Data` for a test, a
 - Nobody has played through either launcher by hand yet. Each was run from an empty folder with disc 1,
   then `--play` started the game, which reached its title in a hidden window:
   - the Windows one with `--prepare-content` and `RECOMPLAUNCHER_DATA` set, as RecompLauncher runs it
-    (5 min 38 s, with the build tools already on the PC);
-  - the Windows one Portable, with a `Data` folder beside it (5 min 55 s);
-  - the Linux one on Ubuntu 22.04 under WSL, the same way as RecompLauncher (7 min 53 s, the 833 MB of
+    (5 min 55 s, with the build tools already on the PC);
+  - the Windows one Portable, with a `Data` folder beside it (5 min 54 s);
+  - the Linux one on Ubuntu 22.04 under WSL, the same way as RecompLauncher (7 min 50 s, the 833 MB of
     build tools downloaded first).
 
   Their pages were drawn with `--screenshot`. The window used by hand, the file chooser, a dropped disc

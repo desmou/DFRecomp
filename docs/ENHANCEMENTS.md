@@ -14,7 +14,7 @@ left out, and why. Each section says what was found about the game, what was mad
 | A 60 Hz mode | Not offered: the game times everything in frames ([PAL.md](PAL.md#no-60-hz-mode)) |
 | FPS counter | Done: the toolkit's, with PAL rates in its text |
 | VDP1 shadow, half transparency and mesh on the GPU | Nothing to do: the game uses none of them |
-| The movies | Checked: full rate on both discs |
+| The movies | Checked: full rate, in step with their sound, on both discs |
 | The disc change | Done: [DISCS.md](DISCS.md) |
 
 ## For every step
@@ -48,9 +48,10 @@ taken:
 - **The changelog: MM8's.** `CHANGELOG.md`, and `launcher/notes-<version>.md` for each release.
 - **Rumble's lengths: MM8's.** They are the ones MM8, STHA and the other recomps share.
 - **Developer saves: after MM8's.** MM8's `tools/devsaves.py` makes save states at a stage's start by setting the
-  game's memory. Here `tools/devsaves.py` makes a disc 2 save from a disc 1 one (a byte of the save's data), to
-  reach the change from disc 1 to disc 2 without playing disc 1 to its end. It is never shipped, and the save it
-  makes is kept in `work/`.
+  game's memory. Here `tools/devsaves.py` changes a copy of a disc 1 save: the story's last flag of disc 1 set,
+  to reach the game's own end of disc 1 at the first door, or the byte that says disc 2. It reaches the change
+  from disc 1 to disc 2 without playing disc 1 to its end. It is never shipped, and the saves it makes are kept
+  in `work/`. A save rather than a state, as the game's own saves are what it takes from disc to disc.
 - **The other disc: neither.** MM8's `--extra-disc` reads files from another release of the game. STHA has one
   disc. This game's two discs needed something new in the toolkit (a game on several discs: `--other-disc`, the
   drive's disc change, the menu's Change disc), made for any game ([DISCS.md](DISCS.md)).
@@ -110,10 +111,14 @@ recording cannot show them, as it holds what the game was given. Not tried with 
 
 ## Widescreen: not offered
 
-**Found.** Each room is one picture drawn beforehand: a VDP1 sprite 336 dots wide, from x −8 to 328, where the
-screen shows 320. A 16:9 picture needs 53 more dots on each side, and the room has 8. Forced on with the
-toolkit's widescreen, the sides showed a pattern from a VDP2 layer. The 3D people never passed x 268 in the
-recordings, and widening the view the game culls against changed nothing. Details in
+**Found.** First, which rooms are 3D and which are pictures: all 206 rooms (the same files on both discs) are
+pictures drawn beforehand, one for each camera (`S*.C00` and on), and the 47 scenes the game draws put their
+people over a picture of their own (22) or the room's. The close-ups are TrueMotion films. So no room is
+real-time 3D, and by the rule for 2D rooms (4:3, with black at the sides) nothing is left to widen. Each
+picture is a VDP1 sprite 336 dots wide, from x −8 to 328, where the screen shows 320; a 16:9 picture needs 53
+more dots on each side, and the room has 8. Forced on with the toolkit's widescreen, the sides showed a pattern
+from a VDP2 layer and John's textures from the VDP1's memory: no enemies, doors or geometry. The 3D people never
+passed x 268 in the recordings, and widening the view the game culls against changed nothing. Details in
 [WIDESCREEN.md](WIDESCREEN.md).
 
 **Made.** In the toolkit, `widescreen = no` in a game's `game.cfg` (for any game whose scenes are as wide as
@@ -174,38 +179,58 @@ falls to half its speed while John walks (GAME 26.8): [SMOOTH_MOTION.md](SMOOTH_
 ## VDP1 drawing modes: nothing to do
 
 The toolkit's graphics card draws all of the VDP1's modes but shadow, half transparency and the MSB, and it
-says at exit how many commands asked for them. Over the three recordings (35,700 frames, on the GPU) none did.
+says at exit how many commands asked for them. Over the four recordings (38,300 frames, on the GPU) none did.
 A count added for the purpose (taken out again) found no command in the mesh mode either. So there was nothing
 to move to the GPU, and no mesh to draw as transparency. The game asks for Gouraud shading (2.2 million
-commands in the recordings), which the GPU already draws.
+commands in the first three recordings), which the GPU already draws.
 
 ## The movies
 
-The movies are TrueMotion films (Duck's, its logo first on both discs) with ADX sound (CRI's). Each picture
-change was counted in pictures written for every frame:
+**Found.** The movies are TrueMotion films (Duck's, its logo first on both discs: `MOVIE/*.AVI`, pictures of 320
+by 176 at 15 a second, shown on lines 40 to 215, and Duck's own ADPCM sound, stereo at 22,050 Hz). CRI's ADX,
+whose logo follows, is the voices of the scenes the game draws. The game's film player shows picture *n* when
+the sound it has played reaches *n* fifteenths of a second (its picture counter at `0x0605AA5E` is always the
+sound position at `0x060B9A7C` divided by 1,470), so the pictures follow the sound and cannot drift from it.
 
-| Disc | Movie | Pictures a second |
-| --- | --- | --- |
-| 1 | Sega's logo (frames 1220 to 1416 of `new_game.txt`) | 15.3 |
-| 1 | The opening (1783 to 2607, Start pressed at 2600) | 15.1 |
-| 1 | Under the sea, after the E-Pool scene (4551 to 5306) | 15.1 |
-| 2 | The title's movie, left alone at the title (1635 to 4322, 54 s) | 15.1 |
+**Checked.** Each film below was taken from the disc into a scratch folder (never kept), and the port's run was
+written out a picture for every frame and its sound as it went (`SATRECOMP_AUDIO_DUMP`). Each picture the port
+showed was found among the film's, and the film's sound was found in the port's in pieces of 3 s every 5 s:
 
-The rooms and scenes between them run at 25. A TrueMotion film of 15 a second shows each picture for 3 or 4
-of the Saturn's 50 frames, and the gaps measured were those, with now and then 2 or 5. No film stopped or ran
-short of its rate.
+| Disc | Film | Frames of the run | Pictures a second | Sound against pictures |
+| --- | --- | --- | --- | --- |
+| 1 | Sega's logo and the opening (`MV001M01`, `new_game.txt`, Start at 2600) | 1220 to 2607 | 15.3 and 15.1 | Drift 0.3 ms; each picture 166 ms after its sound |
+| 1 | Under the sea, after the E-Pool scene (`MV002M02`) | 4551 to 5306 | 15.1 | Drift 0.2 ms; 149 ms |
+| 1 | The ERS sub's close-up (`MV004M01`, Start after 3 s) | 16400 to 16521 | 15.2 | One piece of sound, so no drift; 140 ms |
+| 1 | The elevator with Mookie (`MV008M01`, Start at 21700) | 19149 to 21551 | 15.0 | Drift 1.0 ms; 142 ms |
+| 2 | The title's film, left alone at the title (`MV000M00`) | 1635 to 4322 | 15.1 | Drift 1.0 ms; 151 ms |
 
-The sound was written out as it went (`SATRECOMP_AUDIO_DUMP`, 108.2 s for 5,400 frames at 49.92 a second) and
-measured frame by frame. Sega's logo is silent. The opening's sound begins in its dark first seconds and
-stops at frame 2603, with Start pressed at 2600, as its pictures do (their last change is at 2607). The
-undersea movie's sound runs from frame 4542 to 5303 and its pictures change from 4551 to 5306: the film and
-its sound take the same time, so neither fell behind the other. Disc 2's title movie plays over the title's
-music, so its ends cannot be told apart by level, and its sound was not compared. Not listened to.
+The rooms and scenes between them run at 25. A film of 15 a second shows each picture for 3 or 4 of the
+Saturn's 50 frames, and the gaps measured were those, with now and then 2 or 5. No film stopped or ran short of
+its rate. Every piece of sound was found where it belonged, with a match of 0.98 to 1.00 out of 1 (less only for
+a piece cut short by Start, and 0.82 for the sub's one piece), and over each film the pictures and the sound kept
+the same pace to within a millisecond. The opening's sound stops at frame 2603, with Start pressed at 2600, as
+its pictures do.
+
+Each picture appears about 150 ms after its sound. That is the game's own pipeline: the player decodes a picture
+when the sound position says so, the position it reads is 30 to 45 ms behind the sound being heard, and it takes
+six frames (120 ms) from the decoding to the screen (the decoding, the VDP1's drawing, and the swap two frames
+later): the counter reached 75 at frame 4793 and picture 75 was seen at 4799. The port runs that code at the
+Saturn's pace, so a Saturn would most likely show the same gap, but there is no Saturn here to compare with. Not
+listened to.
 
 ## The disc change
 
-Both directions, Change disc from the menu, save states with the disc, and what happens without the other
-disc: [DISCS.md](DISCS.md).
+**Found.** The game asks for the other disc with a picture on one routine (`0x06004994`): `CHG_DISC.SPR` for
+"insert disc 2", `WRONG.SPR` for "insert disc 1". Disc 1 ends when John goes into another room with story flag
+`0x319` set: the game writes a record for disc 2 beside the save, then asks for it, and disc 2 goes on from that
+record by itself as it starts. Disc 1's boot program asks for disc 2 as well while that record is there.
+
+**Made.** That routine is watched (guarded by its code's hash): the port puts the disc in and starts the console
+again. With no other disc, the game's screen stays and the port says which disc it wants.
+
+**Checked.** Disc 2 to disc 1 in `disc_change.txt`; the end of disc 1, the same with no disc 2 and disc 1
+started again afterwards, and a disc 2 save on disc 1, with `tools/devsaves.py check` (a developer's copy of the
+save, never committed); the menu's Change disc in a window. Details in [DISCS.md](DISCS.md).
 
 ## The toolkit's own, with this game
 
@@ -232,7 +257,7 @@ Not made, and not started without the maintainer's word:
 
 - **Export pictures**, for the room pictures and the files' screens, as the toolkit offers (`Game::exportPictures`).
   The rooms are on the discs as sprites, so they could be written as PNG files.
+- **The films' sound held back by 150 ms** while one plays, if the maintainer hears the gap between a sound and
+  its picture (see The movies): the film player and its sound position are known. Only if a Saturn shows less.
 - **Bosses and explosions in the rumble table**, once a recording reaches a boss: the routine that kills a
   monster is already watched, and a boss would need telling apart.
-- **Smooth motion for the close-up scenes** (the elevator's): their people are drawn by another routine, which
-  could be given its places as the room's drawers are.

@@ -42,8 +42,10 @@ GAME = "deepfear"
 GEN_REGIONS = ["--region", "00200000-00300000", "--region", "06002000-08000000"]
 # The input recordings a fresh tree is prepared with, how many frames each is run for, and the disc each starts
 # from. They are played in turn from one backup memory, empty at first: load_game.txt and disc_change.txt load the
-# save that new_game.txt makes. disc_change.txt needs disc 2 (and disc 1 beside it), and is left out without it.
-RECORDINGS = [("new_game.txt", 25100, 1), ("load_game.txt", 6700, 1), ("disc_change.txt", 3900, 2)]
+# save that new_game.txt makes, and title_options.txt finds it at the title. disc_change.txt needs disc 2 (and disc 1
+# beside it), and is left out without it.
+RECORDINGS = [("new_game.txt", 25100, 1), ("load_game.txt", 6700, 1), ("disc_change.txt", 3900, 2),
+              ("title_options.txt", 2600, 1)]
 SYNC = bytes([0] + [0xFF] * 10 + [0])
 # (Windows: no need of the compiler's runtime libraries beside the programs)
 LINK = ["-DCMAKE_EXE_LINKER_FLAGS=-static"] if os.name == "nt" else []

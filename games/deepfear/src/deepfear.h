@@ -17,6 +17,9 @@ constexpr uint64_t kShowPictureHash = 0x2CA37510790D046Dull;
 // to disc 2; or a disc 2 save loaded on disc 1), and "this is disc 2, insert disc 1" (WRONG.SPR: a disc 1 save
 // loaded, or a new game begun, on disc 2). Each then waits for A+B+C+Start, which goes back to the BIOS's CD player.
 constexpr uint32_t kAskDisc2Return = 0x060258BC, kAskDisc1Return = 0x06025A36;
+// "Insert disc 2" too from disc 1's boot program (1ST.BIN, its own copy of the picture's name): disc 1 started
+// with what the end of disc 1 wrote for disc 2 still in the backup memory (disc 2 clears it once it has gone on)
+constexpr uint32_t kAskDisc2AtBootReturn = 0x0600462E;
 
 // John and the monsters: the game's actors, records of 76 bytes from kActors, John the first. The routine that kills
 // one (r4: its number) sets its state (record + kActorState) to kDying; the game calls it again in every frame of

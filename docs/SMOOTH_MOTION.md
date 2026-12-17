@@ -16,9 +16,9 @@ python tools/dev.py run -- --features smooth_motion=1
 **Does it take the judder away?** In play, yes, for what moves: on a screen of the rate chosen John, the man
 with him and the monsters move a step each refresh, evenly. The rooms do not move anyway: each is a picture
 from a fixed camera ([WIDESCREEN.md](WIDESCREEN.md)). What it leaves as it was: the movies (15 pictures a
-second, as on the Saturn), the menus and the title, and the people's arms and legs, which the game's
-animation still moves 25 times a second, and the close-up scenes (the elevator's), whose people are drawn
-another way. Those show a 50 Hz game on a 60 Hz screen as before.
+second, as on the Saturn), among them the close-ups (the sub, the elevator), which are movies too, the menus
+and the title, and the people's arms and legs, which the game's animation still moves 25 times a second.
+Those show a 50 Hz game on a 60 Hz screen as before.
 
 To see it working, turn on FPS counter on the same Display page. NEW counts the pictures that were new: 25 a
 second in the rooms with smooth motion off, and 60 or 120 with it while somebody moves.
@@ -64,14 +64,14 @@ All of it in pictures written to files by runs with no window, and in a hidden w
   get 1, 1, 1, 1, 2 pictures; at 120, 2, 2, 3, 2, 3 and so on.
 - **None where nothing moves.** Over the 25,100 frames of `new_game.txt` at 60, 3,119 of the game's 9,908
   pictures got pictures in between: those in the rooms with somebody walking, the scenes played in the rooms
-  (Clancy's on the Control Deck) and the fight with the monster. None in the opening movie or the movie under
-  the sea, the logos or the title, the close-up scene in the elevator (its people are drawn another way, and
-  step at 25 a second as on the Saturn), or the item, weapon and map menus at the end. At the
+  (Clancy's on the Control Deck) and the fight with the monster. None in the opening movie, the movie under
+  the sea or the close-ups of the sub and the elevator (movies too, `MOVIE/MV004M01.AVI` and `MV008M01.AVI`),
+  the logos or the title, or the item, weapon and map menus at the end. At the
   three camera cuts in `load_game.txt`'s walk (frames 1627, 1761 and 1907), the game itself holds John still
   for the picture at the cut (or takes him away, through a door), so none is made there either. A camera is
   never moved part of the way: the rooms are pictures.
-- **Off is the Saturn.** With it built in and off, the three recordings (35,700 frames) give the same state
-  every frame and the same pictures (357 of 357) as a build without it.
+- **Off is the Saturn.** With it built in and off, the four recordings (38,300 frames) give the same state
+  every frame and the same pictures (383 of 383, one every 100 frames) as a build without it.
 - **In a hidden window,** on a 120 Hz screen, over `load_game.txt` with the FPS counter on:
   - **60** (not that screen's rate, so by the clock): 60.00 pictures a second, 16.67 ms apart, all the way.
     While John walked (frame 1960) the counter read FPS 59.9, GAME 49.9, NEW 55.9: the game at full speed.
