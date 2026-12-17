@@ -28,6 +28,7 @@ void RegisterGame() {
                           "camera sees it, and walks there, in place of turning with left and right and walking with up.";
     deepfear::RegisterDiscs();
     deepfear::RegisterMotion();
+    deepfear::RegisterWidescreen();
     if (const char *every = std::getenv("DF_FRAME_PROGRESS")) {
         g_every = std::strtoull(every, nullptr, 10);
         if (g_every > 0) {

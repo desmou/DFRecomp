@@ -8,7 +8,8 @@ The Sega Saturn game *Deep Fear* (Europe) runs natively on a Windows or Linux PC
 - **Rumble:** a gamepad that can rumble kicks when John fires, shakes when he is hurt, harder when he is killed, and taps when a monster dies. It is on by default; **Rumble** on the Controls page of the menu turns it off.
 - **The 3D Control Pad:** the game knows the Saturn's analog pad. With **Controller** on Automatic (the default), the left stick turns John to where it points and walks him there; the d-pad is the Saturn's pad as before.
 - **Smooth motion:** 60 or 120 pictures a second instead of the game's 25, each drawn by the game, so John and the monsters move every refresh. Off until you switch it on in the menu's Display page or RecompLauncher's settings. At 120 the game falls to half its speed while someone walks, even on a fast PC; 60 keeps up.
-- **No widescreen and no 60 Hz mode:** the rooms are pictures as wide as the Saturn's screen, and the game times everything in frames of a PAL Saturn.
+- **Widescreen is experimental and shows no more:** every room is a picture as wide as the Saturn's screen, so every screen stays 4:3 in the middle of the 16:9 picture. Off by default.
+- **No 60 Hz mode:** the game times everything in frames of a PAL Saturn.
 - **Save states, run-ahead, keys and gamepads:** in the menu that **Esc** opens while playing.
 - **Updates:** the Windows launcher checks for new versions, signed with this project's key.
 

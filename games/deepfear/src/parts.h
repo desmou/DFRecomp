@@ -7,5 +7,6 @@ namespace deepfear {
 void RegisterDiscs();  // discs.cpp
 void RegisterRumble();     // rumble.cpp
 void RegisterMotion();     // motion.cpp
+void RegisterWidescreen(); // widescreen.cpp
 
 } // namespace deepfear

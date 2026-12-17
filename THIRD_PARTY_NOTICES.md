@@ -47,7 +47,8 @@ For this project:
 - no widescreen for a game whose scenes are as wide as the hardware's picture (`widescreen = no`), and a PAL
   game's rates in the Display page's texts;
 - smooth motion at 60 and 120 a second for a machine of 50 frames: the pictures in between put at the rate's
-  own ticks, and the game's swap of pictures learned, so that they fall evenly.
+  own ticks, and the game's swap of pictures learned, so that they fall evenly;
+- a game's own words for the menu's Widescreen row (`Game::wideHelp`).
 
 Everything the toolkit itself includes or downloads when building (SDL 3, Dear ImGui, libchdr, the
 Inter font and others) is listed, with its license, in

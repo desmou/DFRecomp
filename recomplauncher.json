@@ -31,7 +31,7 @@
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/92f27e34694baf2d/MK-81804/ready"]
+    "done": ["{data}/Installations/cf060626a9b5026d/MK-81804/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -50,6 +50,17 @@
         {"label": "Automatic", "args": []},
         {"label": "Windowed", "args": ["--windowed"]},
         {"label": "Fullscreen", "args": ["--fullscreen"]}
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "group": "Display",
+      "help": "Widescreen is experimental and shows no more of the game: every room is a picture drawn for a 4:3 screen, and the films, menus and maps were made for one too, so each is shown at 4:3 in the middle of a 16:9 picture, with black at the sides. Original fits the 4:3 picture to the window instead.",
+      "in": "args",
+      "choices": [
+        {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
+        {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
       ]
     },
     {

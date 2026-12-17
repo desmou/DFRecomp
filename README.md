@@ -48,10 +48,13 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   to the screen (FPS, amber), the Saturn's frames (GAME, green, 50 at full speed) and how many of the
   pictures were new (NEW, blue): 25 in the rooms without smooth motion, 60 or 120 with it while somebody
   moves. Off by default: FPS counter on the menu's Display page.
+- **Widescreen (experimental).** A 16:9 picture with every screen at 4:3 in the middle and black at the
+  sides: each room is a picture drawn beforehand, no wider than the Saturn's screen, and so are the films,
+  the menus and the map, so it shows nothing more ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)). Off by
+  default: the launcher's Options page, or the menu's Display page.
 
-Not offered: **widescreen**, because each room is a picture drawn beforehand, no wider than the Saturn's
-screen ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)); and **a 60 Hz mode**, because the game times everything
-in frames of a PAL Saturn and would play 6/5 as fast ([docs/PAL.md](docs/PAL.md)).
+Not offered: **a 60 Hz mode**, because the game times everything in frames of a PAL Saturn and would play
+6/5 as fast ([docs/PAL.md](docs/PAL.md)).
 
 ## The discs
 
@@ -82,14 +85,15 @@ Seen in runs with no window and in a hidden one, driven by the input recordings 
 | Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 38,300 frames of the four recordings, and two runs alike, with every feature off and with the defaults. Run with `--stats`, the four recordings ran 1,541 million blocks, every one translated and none interpreted. |
 | Discs | Disc 2 started with a disc 1 save asks for disc 1, and the port puts it in. The end of disc 1, reached from a developer's copy of the save with the story's last flag of disc 1 set (`tools/devsaves.py check`, never shipped): John walks into the next room, the game writes what it takes on and asks for disc 2, the port puts it in, and disc 2 goes on in that room by itself. Without disc 2 the game's own "Please change discs" screen stays and the port says what it needs; started again from disc 1 with disc 2 beside it, the game asks for disc 2 at once and goes on there. Disc 1 with a save that says disc 2 asks for disc 2, and disc 2 loads the save. Change disc in the menu, Reset and save states (F5, F9) work in a hidden window. |
 | Smooth motion | Off by default; 60 or 120 a second. Measured in pictures written to files: every picture in between is the game's own drawing with the people part of the way, John moves the same step at every tick, and there are none in the movies, the menus or where nobody moved. With it built in and off, the pictures are byte for byte those of a build without it. In a hidden window on a 120 Hz screen, 60 kept full speed (60.00 pictures a second); 120 kept time with the screen while nobody moved, but the game fell to half its speed while John walked (an i9-12900K). Not watched on a real screen. |
+| Widescreen | Off by default, experimental. The four recordings in widescreen on the GPU, a picture every 50 frames: every screen (the logos, the films, the title and its options, the rooms, the menu, the map, disc 2) at 4:3 in the middle, nothing drawn at the sides. With widescreen and smooth motion built in and off, the state at every frame and the pictures are byte for byte those of a build with neither. The menu's row and the launcher's switch seen in pictures. Not looked at on a 16:9 screen. |
 | FPS counter | Off by default. Read in a hidden window while John walked: FPS 49.9, GAME 49.9, NEW 25 with smooth motion off; FPS 59.9, GAME 49.9, NEW 55.9 at 60; FPS 63.5, GAME 26.8, NEW 63.5 at 120. |
 | Rumble | On by default, and can be turned off. Each moment read from the game as it runs, and checked in runs with no window: the hits, shots, death and monster killed in the recordings. Not felt on a real gamepad. |
 | 3D Control Pad | A walk on the stick in `disc_change.txt`: John goes where it points, as the camera shows the room. Not tried with a real gamepad's stick; the 3D Control Pad choice's keys were checked by reading the code. |
 | The launchers | Each built the game from an empty folder from disc 1 and started it with `--play`: the Windows one as RecompLauncher runs it and as a Portable install, and the Linux one on Ubuntu 22.04 under WSL. Not used by hand. |
 
 Only the maintainer can check these, and they have not been checked yet: the sound by ear, a real
-gamepad's rumble and stick, a long session in a window that is seen, and smooth motion on a real 60 Hz and
-120 Hz screen.
+gamepad's rumble and stick, a long session in a window that is seen, smooth motion on a real 60 Hz and
+120 Hz screen, and widescreen on a 16:9 screen.
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 
@@ -103,10 +107,11 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
   states that hold the disc.
 - The 3D Control Pad's analog mode, for a game that knows it, and Controller on the Controls page.
 - No widescreen for a game that cannot be wide (`widescreen = no`), and a PAL game's rates in the menu.
+- A game's own words for the menu's Widescreen row (`Game::wideHelp`).
 - Smooth motion at 60 and 120 a second on a machine of 50 frames: the pictures in between put at the
   rate's own ticks.
 
-Rumble, the controller, smooth motion and the FPS counter are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md)
+Rumble, the controller, smooth motion, widescreen and the FPS counter are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md)
 says how each was made and checked, what was left out and why, and what else the game could have.
 
 Not looked at yet: the story after the first monster, played (the end of disc 1 was reached from a

@@ -29,8 +29,9 @@ The first preview.
   with John and the others part of the way. At 120 the game falls to half its speed while someone walks; 60
   keeps up ([docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md)).
 - An FPS counter on the Display page: the pictures sent to the screen, the Saturn's frames and the new pictures.
-- No widescreen: all 206 rooms are pictures drawn beforehand, no wider than the screen, and the close-ups are
-  movies ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)).
+- Widescreen, experimental and off by default: a 16:9 picture with every screen at 4:3 in the middle, as all 206
+  rooms are pictures drawn beforehand, no wider than the screen, and the close-ups are movies
+  ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)).
 - The launcher for Windows and Linux: it carries the sources, downloads its build tools once, builds the game
   from your disc and starts it. Standard or Portable install, updates signed with this project's own key, and
   `recomplauncher.json` for RecompLauncher, with both discs as inputs ([docs/LAUNCHER.md](docs/LAUNCHER.md)).

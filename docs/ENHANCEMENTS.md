@@ -9,7 +9,7 @@ left out, and why. Each section says what was found about the game, what was mad
 | --- | --- |
 | Rumble | Done: on by default ([RUMBLE.md](RUMBLE.md)) |
 | Controller: the 3D Control Pad's stick | Done: Automatic by default ([CONTROLS.md](CONTROLS.md)) |
-| Widescreen | Not offered: the rooms are pictures drawn beforehand, no wider than the screen ([WIDESCREEN.md](WIDESCREEN.md)) |
+| Widescreen | Experimental, off by default: 16:9 with every screen at 4:3 in the middle, as every room is a picture drawn beforehand ([WIDESCREEN.md](WIDESCREEN.md)) |
 | Smooth motion | Done: 60 and 120 a second, drawn by the game, off by default ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)) |
 | A 60 Hz mode | Not offered: the game times everything in frames ([PAL.md](PAL.md#no-60-hz-mode)) |
 | FPS counter | Done: the toolkit's, with PAL rates in its text |
@@ -21,11 +21,14 @@ left out, and why. Each section says what was found about the game, what was mad
 
 - **Off is the Saturn.** Each feature can be turned off. With every feature off,
   `python tools/dev.py check all --off` passes for every recording: translated code and interpreter alike, two
-  runs alike, for all their frames. With the defaults, `python tools/dev.py check all` passes as well.
+  runs alike, for all their frames. With the defaults, `python tools/dev.py check all` passes as well. With
+  widescreen and smooth motion built in and off, the four recordings give the same state hashes at every frame,
+  and the same pictures byte for byte (one every 100 frames, 383 of them, on the GPU), as a build with neither
+  (`widescreen = no` in `game.cfg`, and neither `motion.cpp` nor `widescreen.cpp`).
 - **What is found out about the game** (the addresses of its routines and of what it keeps in memory) goes in
   `games/deepfear/src/deepfear.h`, and the code in `games/deepfear/src/`, one file per feature (`rumble.cpp`,
-  `motion.cpp`, `discs.cpp`). It is registered from `game.cpp`. A routine of the game is watched by a lift
-  (`lift.h`: its address, size and hash), so a disc whose code differs there is left alone.
+  `motion.cpp`, `discs.cpp`, `widescreen.cpp`). It is registered from `game.cpp`. A routine of the game is
+  watched by a lift (`lift.h`: its address, size and hash), so a disc whose code differs there is left alone.
 - **The toolkit** is changed only in its own clone (beside this repository, branch `df`), committed there, and
   copied in with `satrecomp/tools/sync-toolkit.sh`. Each change is made for any game, is listed in
   `THIRD_PARTY_NOTICES.md`, and was checked against Mega Man 8's and Shining the Holy Ark's recordings: both say
@@ -58,9 +61,11 @@ taken:
 - **Smooth motion: STHA's.** MM8's moves the VDP1's sprites part of the way by what the game names. STHA's has the
   game draw each picture in between itself (`Game::betweenRuns`). Here the people are 3D models drawn over a
   picture of the room, so only STHA's way applies.
-- **Widescreen: neither.** Both offer it. This game's rooms cannot be wider ([WIDESCREEN.md](WIDESCREEN.md)).
+- **Widescreen: STHA's switch, neither's picture.** Both show more at the sides. This game's rooms cannot be
+  wider, so its widescreen keeps every screen at 4:3 in the middle of a 16:9 picture, experimental and off by
+  default as STHA's is, with the same switches ([WIDESCREEN.md](WIDESCREEN.md)).
 - **The launchers: STHA's, with their own look.** The Win32 and Linux launchers are STHA's, with disc 2 found
-  beside disc 1, the Controller setting, and the widescreen option left out. Their artwork is new and drawn
+  beside disc 1 and the Controller setting. Their artwork is new and drawn
   in code, as STHA's crystal is: the icon (`launcher/launcher_icon.py`) and the Home page are a porthole on deep
   water, with light from above, bubbles, a warning lamp and a depth gauge, in dark teal with a lamp's orange.
   Nothing in them is taken from the game.
@@ -109,7 +114,7 @@ where it pointed, as the camera showed the room, and the recording plays back th
 same speed as all the way. The 3D Control Pad choice's keys and d-pad were checked by reading the code: a
 recording cannot show them, as it holds what the game was given. Not tried with a real gamepad's stick.
 
-## Widescreen: not offered
+## Widescreen: experimental, every screen at 4:3
 
 **Found.** First, which rooms are 3D and which are pictures: all 206 rooms (the same files on both discs) are
 pictures drawn beforehand, one for each camera (`S*.C00` and on), and the 47 scenes the game draws put their
@@ -121,9 +126,17 @@ from a VDP2 layer and John's textures from the VDP1's memory: no enemies, doors 
 passed x 268 in the recordings, and widening the view the game culls against changed nothing. Details in
 [WIDESCREEN.md](WIDESCREEN.md).
 
-**Made.** In the toolkit, `widescreen = no` in a game's `game.cfg` (for any game whose scenes are as wide as
-the hardware's picture): the port and the launcher offer no widescreen, and `--widescreen` gives 4:3 with a line
-saying why. Both launchers accept `--aspect` and ignore it.
+**Made.** Widescreen, experimental and off by default, with every frame at 4:3 in the middle of the 16:9
+picture and black at the sides (`games/deepfear/src/widescreen.cpp`: `Game::pillarbox` true for every frame),
+and the menu's row in its own words, which say so. In the toolkit, `Game::wideHelp` (a game's own words for the
+row, for any game), and `widescreen = no` in a game's `game.cfg` for a game that offers none at all, made first
+for this one (the port and the launcher then offer no widescreen, and `--widescreen` gives 4:3 with a line
+saying why). The launchers have STHA's switch, and `recomplauncher.json` its Aspect ratio setting.
+
+**Checked.** The four recordings in widescreen on the GPU, a picture every 50 frames: nothing is drawn outside
+the 4:3 in the middle (columns 118 to 821 of 940). Built in and off, the pictures are those of a build without it
+(above, For every step). The menu's row, its words and the setting it saves, and the launcher's Options page.
+Not tried on a 16:9 screen by eye.
 
 ## Smooth motion
 

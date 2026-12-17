@@ -106,9 +106,10 @@ buttons.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Options**: starting in full screen, used the next time the game starts. There is no widescreen
-  ([WIDESCREEN.md](WIDESCREEN.md)). The rest of the options (the picture, smooth motion, the sound,
-  run-ahead, the controller, the keys and gamepads) are in the port's own menu, which Esc opens while
+- **Options**: Widescreen (16:9, experimental) and starting in full screen, used the next time the game
+  starts. Widescreen keeps every screen at 4:3 in the middle ([WIDESCREEN.md](WIDESCREEN.md)), and the
+  menu's Widescreen row changes the switch with it. The rest of the options (the picture, smooth motion, the
+  sound, run-ahead, the controller, the keys and gamepads) are in the port's own menu, which Esc opens while
   playing.
 - **Controls**: what each Saturn button is on a keyboard and on a gamepad.
 - **Build**: Build again, Choose another disc…, the log, the Data folder, the Read me, and the
@@ -132,22 +133,23 @@ The Linux launcher has no updater: its Build page has **Releases page**.
 ```text
 --install
 --prepare-content [--game=DISC] [--rebuild]
---play [--game=DISC] [--other-disc=DISC] [--fullscreen|--windowed] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
-       [--smooth-motion=menu|off|60|120] [--controller=menu|automatic|saturn|3d]
+--play [--game=DISC] [--other-disc=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3]
+       [--scaling=menu|sharp|whole|smooth] [--vsync=off|on] [--smooth-motion=menu|off|60|120]
+       [--controller=menu|automatic|saturn|3d]
 ```
 
 `--install` installs the program for this Windows user (on Linux, for this user as Install does), with no
 window, and prints where. `--prepare-content` builds with no window and prints `progress <0..1> <text>`
 lines; a disc that is not the right one gets `wrong-input game <reason>` and exit code 2. `--play` starts
-the game and waits for it; `--other-disc` gives disc 2 where it is not beside the first; `--scaling`, `--vsync`,
-`--smooth-motion` and `--controller` are for that start alone (the game's own settings are left as they are
-when they are not given). `--aspect` is taken and left aside, as there is no widescreen. With `RECOMPLAUNCHER=1` or `RECOMPLAUNCHER_DATA` set, the
-folder RecompLauncher names takes the place of `Data`.
+the game and waits for it; `--other-disc` gives disc 2 where it is not beside the first; `--aspect` (16:9 for
+widescreen, 4:3 without), `--scaling`, `--vsync`, `--smooth-motion` and `--controller` are for that start alone
+(the game's own settings are left as they are when they are not given). With `RECOMPLAUNCHER=1` or
+`RECOMPLAUNCHER_DATA` set, the folder RecompLauncher names takes the place of `Data`.
 
 [`recomplauncher.json`](../recomplauncher.json), at the top of this repository, tells
 [RecompLauncher](https://recomplauncher.com) all of this: what to ask the player for (disc 1, and disc 2 as
 an add-on, each told apart by its header), the setup step, how to start the game, where saves, settings and
-logs are, and the options it shows (window, smooth motion, controller, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
+logs are, and the options it shows (window, aspect ratio, smooth motion, controller, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
 yet: that is to be Redump's record of the data track, checked against Redump itself. It reaches players
 only in the release zip and the Linux tarball. Its `start` and `prepare` name both programs, and each
 system runs its own. Its `prepare.done` names the folder a build is made in, which changes whenever what
