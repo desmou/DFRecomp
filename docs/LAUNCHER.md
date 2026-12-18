@@ -189,7 +189,7 @@ Neither shows a window. `DF_DATA` names another folder than `Data` for a test, a
 
   Their pages were drawn with `--screenshot`. The window used by hand, the file chooser, a dropped disc
   and Install have not been tried.
-- Updates are on, but no release has been made, so nothing has been updated through the feed yet
+- Updates are on. v0.1.0 is the first release, so nothing has been updated through the feed yet
   ([Updates](#updates)). The Windows program is not signed, so Windows SmartScreen may warn about it.
 - A `.chd` image is refused by the setup's disc check, though the game itself reads one.
 - The game program is not a Unicode program, so Windows gives it its paths in the PC's code page for
