@@ -31,7 +31,7 @@
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/ab398e8c3de7b3cc/MK-81804/ready"]
+    "done": ["{data}/Installations/cd69d4f027a4f92a/MK-81804/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -67,7 +67,7 @@
       "id": "smooth",
       "label": "Smooth motion",
       "group": "Display",
-      "help": "A picture at each refresh of a 60 Hz or 120 Hz screen, drawn by the game with John and the others in the room part of the way between its own 25 pictures a second, so that a game of 50 frames a second moves smoothly on it. The rooms are pictures from fixed cameras and stay as they are. What moves is seen 1/25 s later. 120 needs a fast computer, and in the rooms with someone walking it is more than one keeps up with (the game slows down). Not with run-ahead. The game itself still runs as on the Saturn.",
+      "help": "Makes John and the other characters move more smoothly. The game draws only 25 new pictures a second, so on a normal screen each one is held for two or three refreshes and movement looks slightly jerky. Smooth motion has the game draw extra pictures in between, with the characters a little further along in each. Choose 60 for most screens, or 120 for a 120 Hz screen. The rooms are fixed backgrounds and stay as they are; films and menus are unchanged. 120 needs a fast computer: while John walks it can slow the game down. Movement shows about 1/25 of a second later. Not with run-ahead.",
       "in": "args",
       "choices": [
         {"label": "In-game setting", "args": ["--smooth-motion=menu"]},

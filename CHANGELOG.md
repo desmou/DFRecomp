@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- Smooth motion said in plain words wherever a player reads about it: the launcher's Options page (Windows
+  and Linux), RecompLauncher's setting, the README, and the help on the game's own Display page. They said
+  how the pictures in between are made ("with the people part of the way"); they now say what a player sees
+  and chooses: John and the others move more smoothly, the game draws extra pictures between its own 25 a
+  second, 60 suits most screens and 120 a 120 Hz screen with a fast computer.
+- The game menu's help is the toolkit's, for any game of 50 frames a second (satrecomp `5b6e1cb`). It was
+  also longer than the menu's help panel, so its end was cut off; it now fits above the three choices.
+
 ## 0.1.2
 
 - Smooth motion on the launcher's Options page, on Windows and on Linux: As set in the game's menu (the

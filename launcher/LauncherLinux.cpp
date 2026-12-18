@@ -599,13 +599,13 @@ void frame(SDL_Renderer* renderer, float width, float height) {
             options.smooth = smooth - 1;
             changed = true;
         }
-        view::label("Smooth motion: a picture at each refresh of a 60 Hz or 120 Hz screen, drawn by the game with the people "
-                    "part of the way. 120 needs a fast computer: while John walks, it can be more than one keeps up with, and "
-                    "the game slows down.",
-                    376, 222, 560, 66);
+        view::label("Smooth motion makes John and the other characters move more smoothly. The game draws only 25 pictures a "
+                    "second; this adds extra pictures in between to match your screen. Choose 60 for most screens, or 120 for a "
+                    "120 Hz screen (that needs a fast computer, or the game slows down).",
+                    376, 222, 560, 88);
         view::label("These are used the next time the game starts. The rest of its options (the picture, the sound, run-ahead, "
                     "the keys and gamepads) are in the port's own menu: press Esc while playing.",
-                    376, 300, 560, 66);
+                    376, 322, 560, 66);
         if (changed) clicked([] { save_options(); });
     } else if (page == Page::Controls) {
         view::label("While playing: Esc opens the menu, F11 switches full screen, F12 saves a picture, F5 and F9 save and load a "

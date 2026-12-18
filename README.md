@@ -38,11 +38,13 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   points, as the camera sees the room, and walks there. Controller, on the Controls page: Automatic (the
   default: the 3D Control Pad while the left stick is in use, the Saturn's pad once the d-pad is pressed),
   Saturn pad, or 3D Control Pad ([docs/CONTROLS.md](docs/CONTROLS.md)).
-- **Smooth motion.** 60 pictures a second, or 120 for a screen of 120 Hz, from the game's 25: the game
-  itself draws the pictures in between, with John and the others part of the way, so they move at every
-  refresh and a 60 Hz screen no longer shows them judder. Off by default: Smooth motion on the launcher's
-  Options page, on the menu's Display page or in RecompLauncher's settings. The movies, the menus and the people's arms and legs still
-  step as before, and at 120 the game falls to half its speed while someone walks (60 keeps up):
+- **Smooth motion.** Makes John and the other characters move more smoothly. The game draws only 25
+  new pictures a second, so on a normal screen each one is held for two or three refreshes and movement
+  looks slightly jerky. Smooth motion has the game draw extra pictures in between, with the characters a
+  little further along in each: 60 a second for most screens, or 120 for a 120 Hz screen. Off by default:
+  Smooth motion on the launcher's Options page, on the menu's Display page or in RecompLauncher's
+  settings. The rooms are fixed backgrounds and stay as they are, the films and menus are unchanged, and
+  the characters' arms and legs still move at the game's own rate. At 120 the game slows to half its speed while someone walks (60 keeps up):
   [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures sent
   to the screen (FPS, amber), the Saturn's frames (GAME, green, 50 at full speed) and how many of the

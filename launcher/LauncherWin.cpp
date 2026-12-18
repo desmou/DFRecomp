@@ -654,14 +654,14 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             item(smooth_box, 1, L"60 a second");
             item(smooth_box, 2, L"120 a second");
             view::label(Page::Options,
-                        L"Smooth motion: a picture at each refresh of a 60 Hz or 120 Hz screen, drawn by the game with the "
-                        L"people part of the way. 120 needs a fast computer: while John walks, it can be more than one keeps "
-                        L"up with, and the game slows down.",
-                        376, 222, 560, 66);
+                        L"Smooth motion makes John and the other characters move more smoothly. The game draws only 25 "
+                        L"pictures a second; this adds extra pictures in between to match your screen. Choose 60 for most "
+                        L"screens, or 120 for a 120 Hz screen (that needs a fast computer, or the game slows down).",
+                        376, 222, 560, 88);
             view::label(Page::Options,
                         L"These are used the next time the game starts. The rest of its options (the picture, the sound, "
                         L"run-ahead, the keys and gamepads) are in the port's own menu: press Esc while playing.",
-                        376, 300, 560, 66);
+                        376, 322, 560, 66);
 
             view::label(Page::Controls,
                         L"While playing: Esc opens the menu, F11 switches full screen, F12 saves a picture, F5 and F9 save "
