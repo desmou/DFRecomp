@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2
+
+- Smooth motion on the launcher's Options page, on Windows and on Linux: As set in the game's menu (the
+  default), Off, 60 a second or 120 a second, kept in `Data/launcher.ini` (`smooth_motion`) as Mega Man 8
+  Recomp's launcher keeps its own. Any but the first is given to the game each time it starts, and the menu's
+  own setting is left as it was; RecompLauncher's Smooth motion setting still comes first. Until now only the
+  game's menu and RecompLauncher had it.
+- Checked with the Windows launcher, started with `--play` and the FPS counter on, on a 120 Hz screen: 120
+  saved gave 120.0 pictures a second, 60 gave 59.6, the menu's (off) 49.9, and 120 saved with
+  `--smooth-motion=off` from RecompLauncher 49.9. Choosing in its list saves the choice. The Linux launcher's
+  page drawn under WSL with the choice it read.
+
 ## 0.1.1
 
 - The sound while you play: the music and background sounds the game streams from the disc (ADX) were a loud,

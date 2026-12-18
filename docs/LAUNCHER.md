@@ -70,7 +70,7 @@ the registry. To remove an installed launcher, delete those two folders and the 
 | `Data/Source/<16 digits>/` | The sources, unpacked from the program |
 | `Data/Tools/` | The build tools, if the PC had none to share |
 | `Data/Installations/<16 digits>/MK-81804/` | What is built from the disc: `native/deepfear.exe`, and `ready` once it has been built and started |
-| `Data/launcher.ini` | The disc chosen, and the Options page's choice (full screen) |
+| `Data/launcher.ini` | The disc chosen, and the Options page's choices (widescreen, full screen, smooth motion) |
 | `Data/settings.ini`, `Data/saves/` | The game's own settings, and its saves |
 | `Data/logs/` | `setup.log` and `play.log` |
 | `Data/Updater/` | The updater's files, once it is on ([Updates](#updates)) |
@@ -106,11 +106,13 @@ buttons.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Options**: Widescreen (16:9, experimental) and starting in full screen, used the next time the game
-  starts. Widescreen keeps every screen at 4:3 in the middle ([WIDESCREEN.md](WIDESCREEN.md)), and the
-  menu's Widescreen row changes the switch with it. The rest of the options (the picture, smooth motion, the
-  sound, run-ahead, the controller, the keys and gamepads) are in the port's own menu, which Esc opens while
-  playing.
+- **Options**: Widescreen (16:9, experimental), starting in full screen, and Smooth motion, used the next
+  time the game starts. Widescreen keeps every screen at 4:3 in the middle ([WIDESCREEN.md](WIDESCREEN.md)),
+  and the menu's Widescreen row changes the switch with it. Smooth motion is As set in the game's menu (the
+  default: the menu's Display page decides), Off, 60 a second or 120 a second; any but the first is given to
+  the game each time it starts, over the menu's ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)). RecompLauncher's own
+  Smooth motion setting comes before the page's. The rest of the options (the picture, the sound, run-ahead,
+  the controller, the keys and gamepads) are in the port's own menu, which Esc opens while playing.
 - **Controls**: what each Saturn button is on a keyboard and on a gamepad.
 - **Build**: Build again, Choose another disc…, the log, the Data folder, the Read me, and the
   version; on Windows Check for updates and Check for updates once a day ([Updates](#updates)), and on

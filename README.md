@@ -40,8 +40,8 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   Saturn pad, or 3D Control Pad ([docs/CONTROLS.md](docs/CONTROLS.md)).
 - **Smooth motion.** 60 pictures a second, or 120 for a screen of 120 Hz, from the game's 25: the game
   itself draws the pictures in between, with John and the others part of the way, so they move at every
-  refresh and a 60 Hz screen no longer shows them judder. Off by default: Smooth motion on the menu's
-  Display page or in RecompLauncher's settings. The movies, the menus and the people's arms and legs still
+  refresh and a 60 Hz screen no longer shows them judder. Off by default: Smooth motion on the launcher's
+  Options page, on the menu's Display page or in RecompLauncher's settings. The movies, the menus and the people's arms and legs still
   step as before, and at 120 the game falls to half its speed while someone walks (60 keeps up):
   [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures sent

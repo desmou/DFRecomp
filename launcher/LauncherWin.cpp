@@ -57,16 +57,18 @@ namespace view = launcher_view;
 using view::Page;
 namespace {
 constexpr int id_readme = 101, id_log = 102, id_rebuild = 107, id_folder = 108, id_widescreen = 114, id_fullscreen = 115, id_other_disc = 151,
-              id_update = 122, id_auto_update = 123;
+              id_update = 122, id_auto_update = 123, id_smooth = 113;
 
 struct Options {
     fs::path disc;
     fs::path other; // (the other disc, when RecompLauncher gives it: --other-disc; otherwise looked for beside disc)
     bool widescreen = false, fullscreen = false;
+    // Smooth motion (kept, the Options page's): -1 as the game's menu has it, 0 off, 1 60 pictures a second, 2 120 (at
+    // the screen's refreshes: the game's frames are 50)
+    int smooth = -1;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
-    // Smooth motion: 0 off, 1 60 pictures a second, 2 120 (at the screen's refreshes: the game's frames are 50)
     // Controller: 0 Automatic, 1 the Saturn's pad, 2 the 3D Control Pad
-    int vsync = -1, scaling = -1, smooth = -1, controller = -1;
+    int vsync = -1, scaling = -1, controller = -1;
 };
 // The last lines of a setup's log.
 struct Tail {
@@ -81,7 +83,7 @@ bool standard_mode, choosing, reserved;
 Options options;
 Tail latest;
 HWND main_window, status, play_button, choose_disc, build_button, cancel_button;
-HWND widescreen, fullscreen;
+HWND widescreen, fullscreen, smooth_box;
 HWND rebuild, other_disc, log_button, disc_label, data_label, update_button, auto_update, update_note, folder_button, readme_button;
 HANDLE child = nullptr, setup_job = nullptr;
 bool preparing = false;
@@ -199,13 +201,15 @@ Options read_options() {
         if (key == "disc") o.disc = wide(value);
         else if (key == "fullscreen") o.fullscreen = value == "1";
         else if (key == "widescreen") o.widescreen = value == "1";
+        else if (key == "smooth_motion") o.smooth = std::clamp(std::atoi(value.c_str()), -1, 2);
     }
     return o;
 }
 void save_options() {
     write_setting(data / L"launcher.ini",
                   "disc=" + utf8(options.disc.wstring()) + "\nfullscreen=" + (options.fullscreen ? "1" : "0") +
-                      "\nwidescreen=" + (options.widescreen ? "1" : "0") + "\n");
+                      "\nwidescreen=" + (options.widescreen ? "1" : "0") +
+                      "\nsmooth_motion=" + std::to_string(options.smooth) + "\n");
 }
 bool have_disc(const Options& o) {
     std::error_code ec;
@@ -463,6 +467,20 @@ int play(const std::vector<std::wstring>& args) {
     return int(finish());
 }
 
+// (a choice's items, each with its value)
+void item(HWND box, int value, const wchar_t* label) {
+    const LRESULT index = SendMessageW(box, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(label));
+    SendMessageW(box, CB_SETITEMDATA, index, value);
+}
+int index_of(HWND box, int value) {
+    const int count = static_cast<int>(SendMessageW(box, CB_GETCOUNT, 0, 0));
+    for (int i = 0; i < count; ++i)
+        if (static_cast<int>(SendMessageW(box, CB_GETITEMDATA, i, 0)) == value) return i;
+    return 0;
+}
+int selected(HWND box) {
+    return static_cast<int>(SendMessageW(box, CB_GETITEMDATA, SendMessageW(box, CB_GETCURSEL, 0, 0), 0));
+}
 void set_text(HWND control, const std::wstring& text) {
     std::wstring now(size_t(GetWindowTextLengthW(control)) + 1, L'\0');
     now.resize(size_t(GetWindowTextW(control, now.data(), int(now.size()))));
@@ -472,6 +490,7 @@ void set_text(HWND control, const std::wstring& text) {
 void show_options() {
     SendMessageW(widescreen, BM_SETCHECK, options.widescreen ? BST_CHECKED : BST_UNCHECKED, 0);
     SendMessageW(fullscreen, BM_SETCHECK, options.fullscreen ? BST_CHECKED : BST_UNCHECKED, 0);
+    SendMessageW(smooth_box, CB_SETCURSEL, index_of(smooth_box, options.smooth), 0);
 }
 
 void refresh(const wchar_t* message = nullptr) {
@@ -531,6 +550,7 @@ void refresh(const wchar_t* message = nullptr) {
     EnableWindow(cancel_button, running && preparing);
     EnableWindow(widescreen, idle);
     EnableWindow(fullscreen, idle);
+    EnableWindow(smooth_box, idle);
     EnableWindow(rebuild, idle && disc);
     EnableWindow(other_disc, idle);
     EnableWindow(folder_button, !choosing);
@@ -628,10 +648,20 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 
             widescreen = view::checkbox(Page::Options, L"Widescreen (16:9, experimental)", id_widescreen, 376, 128, 245);
             fullscreen = view::checkbox(Page::Options, L"Start in full screen", id_fullscreen, 657, 128, 260);
+            smooth_box = view::field(Page::Options, L"Smooth motion", id_smooth, 176);
+            item(smooth_box, -1, L"As set in the game's menu");
+            item(smooth_box, 0, L"Off");
+            item(smooth_box, 1, L"60 a second");
+            item(smooth_box, 2, L"120 a second");
             view::label(Page::Options,
-                        L"This is used the next time the game starts. The rest of its options (the picture, the sound, "
+                        L"Smooth motion: a picture at each refresh of a 60 Hz or 120 Hz screen, drawn by the game with the "
+                        L"people part of the way. 120 needs a fast computer: while John walks, it can be more than one keeps "
+                        L"up with, and the game slows down.",
+                        376, 222, 560, 66);
+            view::label(Page::Options,
+                        L"These are used the next time the game starts. The rest of its options (the picture, the sound, "
                         L"run-ahead, the keys and gamepads) are in the port's own menu: press Esc while playing.",
-                        376, 176, 560, 66);
+                        376, 300, 560, 66);
 
             view::label(Page::Controls,
                         L"While playing: Esc opens the menu, F11 switches full screen, F12 saves a picture, F5 and F9 save "
@@ -747,9 +777,11 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                 fs::create_directories(data);
                 ShellExecuteW(h, L"open", data.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             }
-            if (!child && HIWORD(wp) == BN_CLICKED && (id == id_widescreen || id == id_fullscreen)) {
+            if (!child && ((HIWORD(wp) == BN_CLICKED && (id == id_widescreen || id == id_fullscreen)) ||
+                           (HIWORD(wp) == CBN_SELCHANGE && id == id_smooth))) {
                 options.widescreen = SendMessageW(widescreen, BM_GETCHECK, 0, 0) == BST_CHECKED;
                 options.fullscreen = SendMessageW(fullscreen, BM_GETCHECK, 0, 0) == BST_CHECKED;
+                options.smooth = selected(smooth_box);
                 save_options();
             }
             return 0;
