@@ -31,7 +31,7 @@
     "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/cf060626a9b5026d/MK-81804/ready"]
+    "done": ["{data}/Installations/75deef2245c1b939/MK-81804/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {

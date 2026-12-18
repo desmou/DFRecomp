@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1
+
+- The sound while you play: the music and background sounds the game streams from the disc (ADX) were a loud,
+  endless roar in every room, and for a moment before the opening film. The game makes its stream's play on
+  the CD drive longer as it goes, with a play mode that keeps the pickup where it is; the toolkit's drive went
+  back to the start each time, so the stream's first three sectors came round again and again, the game's
+  decoder fell off ADX's 18-byte frames and made noise of them (its scale words, read in the wrong place, were
+  random). The drive now keeps its place when the play's mode says so (satrecomp `ad7a869`, for any game).
+  Mega Man 8 and Shining the Holy Ark keep the same state at every frame of their recordings.
+- Checked in the sound of the four recordings, written to files: of 766 seconds, 451 were that loud before
+  and 2 are now, a moment of the game's own as loud in 0.1.0; the films sound as before. The recordings reach
+  every scene they did, a few frames apart here and there (the disc's timing is not the same), and the game
+  over comes about 200 frames sooner in `load_game.txt`.
+
 ## 0.1.0
 
 The first preview.

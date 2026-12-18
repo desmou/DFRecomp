@@ -75,12 +75,14 @@ made from and has not been tried.
 ## Status
 
 Seen in runs with no window and in a hidden one, driven by the input recordings in
-`games/deepfear/movies/`. Nobody has played it by hand or listened to it yet.
+`games/deepfear/movies/`. Nobody has played it by hand yet. Version 0.1.0 was listened to, which is how the
+noise in the Sound row was found; this version's sound has been measured, not yet heard.
 
 | | |
 | --- | --- |
 | Start-up | Starts with no BIOS image, on a PAL Saturn (50 frames a second, 313 lines, the picture 320 by 256), from either disc. |
 | Movies | Sega's logo and the opening, the movie under the sea, the close-ups of the ERS sub and the elevator, and disc 2's title movie play at the films' full 15 pictures a second, with no picture held back. Each was matched picture by picture and sound against sound with the film on the disc: over each film the pictures and the sound keep the same pace to within a millisecond, and each picture shows about 150 ms after its sound, as the game's own film player times it ([docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md#the-movies)). Whether a Saturn shows the same gap was not checked. Not listened to. |
+| Sound | The music and background sounds the game streams from the disc (ADX: a room's own sound, and the moment before the opening film) play as the game asks. In 0.1.0 they were a loud, endless roar: the CD drive went back to the start of the stream each time the game made its play longer, so the game's decoder read noise (fixed in the toolkit, satrecomp `ad7a869`). Measured in the sound of the four recordings, written to files: of 766 seconds, 451 were that loud before (an RMS level over 6,000), and 2 are now, a moment of the game's own that is as loud in 0.1.0; the films sound as before. Not yet heard in this version. |
 | The game | The title and its Option screen (each row changed, DEFAULT, EXIT), New Game, the ERS room and its ladder, the E-Pool scene with its voices, the 2F Passageway and its doors, Clancy's scene on the Control Deck and the Lv.1 Navy Key, the ERS sub to the Navy Area, the air running short and the AIR SYSTEM terminal, SAVE GAME, the elevator scene with Mookie, the Glock 17, the first monster (John hurt, the monster killed), the ITEM, WEAPON and map screens (the game has no status screen: HP and AIR are always at the top of the picture; the menu's FILE and OPTION were not opened). Then Load Game in a new process, a game over and Load Game again. |
 | Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 38,300 frames of the four recordings, and two runs alike, with every feature off and with the defaults. Run with `--stats`, the four recordings ran 1,541 million blocks, every one translated and none interpreted. |
 | Discs | Disc 2 started with a disc 1 save asks for disc 1, and the port puts it in. The end of disc 1, reached from a developer's copy of the save with the story's last flag of disc 1 set (`tools/devsaves.py check`, never shipped): John walks into the next room, the game writes what it takes on and asks for disc 2, the port puts it in, and disc 2 goes on in that room by itself. Without disc 2 the game's own "Please change discs" screen stays and the port says what it needs; started again from disc 1 with disc 2 beside it, the game asks for disc 2 at once and goes on there. Disc 1 with a save that says disc 2 asks for disc 2, and disc 2 loads the save. Change disc in the menu, Reset and save states (F5, F9) work in a hidden window. |
@@ -108,6 +110,8 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - The 3D Control Pad's analog mode, for a game that knows it, and Controller on the Controls page.
 - No widescreen for a game that cannot be wide (`widescreen = no`), and a PAL game's rates in the menu.
 - A game's own words for the menu's Widescreen row (`Game::wideHelp`).
+- A play that keeps the pickup where it is (the play command's mode): the game makes its music's play
+  longer as it goes, and the drive went back to the start each time.
 - Smooth motion at 60 and 120 a second on a machine of 50 frames: the pictures in between put at the
   rate's own ticks.
 
