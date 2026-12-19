@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.4
+
+- The colours of the ITEM screen, and of AIR and HP at the top of the picture from the first save on. A player
+  found the inventory "corrupted" in 0.1.3: "Resuscitation Kit" read "Resusc'tat'on K't", the items' pictures
+  were speckled and the frames yellow and grey; the air counter and the AIR and HP labels had gone dark too.
+  The tiles were right and the colours wrong. When the game opens such a screen it loads the screen's file into
+  one place in work RAM (the colours first, then the tiles), sends the tiles to the video chip at once, and adds
+  the colours to the copies it makes at the next vertical blank, from the file. Then it reads its next file into
+  the same place. A Saturn's drive takes longer than that to find where a new read starts; the port's drive
+  gave the first sector 2 ms after it was asked for, so the copy took the next file's first bytes.
+- The colours are now kept when that copy is asked for, and put in once the vertical blank has made its copies,
+  where it took the other file's (`games/deepfear/src/colours.cpp`: two lifts that watch, guarded by hashes of
+  the game's code, and of the vertical blank's handler). The game's own code runs as ever, so the recordings
+  play as before. A seek time for the drive would be the fuller fix, but it would change when every load ends,
+  and so where every input recording goes; this keeps the game's timing as it was.
+- Checked in pictures from the recordings, one every 50 frames: every picture is as before up to the first
+  save, and from there the HUD, the ITEM screen, the Resuscitation Kit's own screen, WEAPON, the area map and
+  the floor map are in their colours, in the software renderer and on the GPU.
+
 ## 0.1.3
 
 - Smooth motion said in plain words wherever a player reads about it: the launcher's Options page (Windows

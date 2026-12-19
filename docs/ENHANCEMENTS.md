@@ -27,7 +27,8 @@ left out, and why. Each section says what was found about the game, what was mad
   (`widescreen = no` in `game.cfg`, and neither `motion.cpp` nor `widescreen.cpp`).
 - **What is found out about the game** (the addresses of its routines and of what it keeps in memory) goes in
   `games/deepfear/src/deepfear.h`, and the code in `games/deepfear/src/`, one file per feature (`rumble.cpp`,
-  `motion.cpp`, `discs.cpp`, `widescreen.cpp`). It is registered from `game.cpp`. A routine of the game is
+  `motion.cpp`, `discs.cpp`, `widescreen.cpp`), and `colours.cpp`, a fix: the colours of a screen the game
+  loads, kept for the copy it makes of them (CHANGELOG 0.1.4). It is registered from `game.cpp`. A routine of the game is
   watched by a lift (`lift.h`: its address, size and hash), so a disc whose code differs there is left alone.
 - **The toolkit** is changed only in its own clone (beside this repository, branch `df`), committed there, and
   copied in with `satrecomp/tools/sync-toolkit.sh`. Each change is made for any game, is listed in

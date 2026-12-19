@@ -62,4 +62,20 @@ constexpr uint64_t kUpdateHudHash = 0x05E996D9864F2558ull;
 // frames, and 0.2 with each shot
 constexpr uint32_t kAir = 0x060B6316;
 
+// The list of copies to the video chips that the game makes at the next vertical blank: the routine that adds one
+// (r4 from, r5 to, r6 bytes), code and literal pool. The list's count is the word at GBR + kQueueCount (at most
+// kQueueMost: a copy past that is not added) and the byte at GBR + kQueuePending says it has copies to make. The
+// vertical blank's handler makes them, clears both, and calls kAfterCopies straight after (the first part checked,
+// code and literal pool); kQueueFlush is that part of the handler, with its literal pool
+constexpr uint32_t kQueueTransfer = 0x0604CA80, kQueueTransferSize = 0x5C;
+constexpr uint64_t kQueueTransferHash = 0x4853AAF4314F8A98ull;
+constexpr uint32_t kQueueCount = 24, kQueuePending = 26, kQueueMost = 20;
+constexpr uint32_t kQueueFlush = 0x0605533C, kQueueFlushSize = 0x200;
+constexpr uint64_t kQueueFlushHash = 0xD31678CA6B01708Bull;
+constexpr uint32_t kAfterCopies = 0x0604B2A8, kAfterCopiesSize = 0x68;
+constexpr uint64_t kAfterCopiesHash = 0x5C107A8166C13D1Eull;
+// Where the game loads the file of a screen's pictures (the ITEM, WEAPON and MAP menus): the screen's colours
+// first, then its tiles; the largest seen there is 104 KB
+constexpr uint32_t kFileBuffer = 0x06063420, kFileBufferSize = 0x20000;
+
 } // namespace deepfear

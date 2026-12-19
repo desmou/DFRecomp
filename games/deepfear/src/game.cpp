@@ -26,6 +26,7 @@ void RegisterGame() {
     // sees it, and walks there; in the menus the stick is the d-pad)
     TheGame().analogPad = "The gamepad's left stick as the Saturn's 3D Control Pad's: John turns to where it points, as the "
                           "camera sees it, and walks there, in place of turning with left and right and walking with up.";
+    deepfear::RegisterColours();
     deepfear::RegisterDiscs();
     deepfear::RegisterMotion();
     deepfear::RegisterWidescreen();
