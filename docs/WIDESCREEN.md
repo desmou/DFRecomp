@@ -4,10 +4,10 @@ Part of [Deep Fear Recomp](../README.md).
 
 Off by default. Where it is turned on:
 
-- the launcher's Options page: **Widescreen (16:9, experimental)**;
+- the launcher's Display page: **Aspect ratio**, Widescreen (16:9, experimental);
 - RecompLauncher: **Aspect ratio**, Widescreen (16:9, experimental);
-- the Display page of the menu that Esc opens: **Widescreen (experimental)**, which changes the launcher's
-  switch with it;
+- the Display page of the menu that Esc opens: **Widescreen (experimental)**, the same setting (`widescreen` in the
+  game's `settings.ini`, which the launcher reads and writes too);
 - by hand: `--widescreen`, or `--aspect=16:9` to the launcher.
 
 With it on the picture is 16:9, and every screen of the game is shown at 4:3 in the middle of it, with black at
@@ -77,8 +77,8 @@ looked at through their files, which are all of these kinds.
   which would not be true here. The toolkit gained `Game::wideHelp` for this (satrecomp `9a516d7`, for any
   game).
 
-`game.cfg` says `widescreen = yes`, so the launchers have the switch (`launcher/LauncherWin.cpp`,
-`LauncherLinux.cpp`, as Shining the Holy Ark Recomp's) and `recomplauncher.json` has Aspect ratio.
+`game.cfg` says `widescreen = yes`, so the launchers have Aspect ratio (the shared launcher's Saturn settings,
+`consoles/saturn.json`, which pass `--widescreen` too) and `recomplauncher.json` has it.
 
 ## Checked
 

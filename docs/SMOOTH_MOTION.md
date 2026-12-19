@@ -7,7 +7,7 @@ new picture every other frame, 25 a second ([PAL.md](PAL.md)). On a 60 Hz screen
 each picture is held for two refreshes or for three. Smooth motion puts a picture on every refresh of a 60 Hz
 or 120 Hz screen instead, each drawn by the game itself, with John and the others in the room part of the
 way between two of its own pictures. Turn it on with Smooth motion on the Display page of the menu that Esc
-opens, Smooth motion on the launcher's Options page or in RecompLauncher's settings, or
+opens, Smooth motion on the launcher's Display page or in RecompLauncher's settings, or
 `--features smooth_motion=1` (60) or `=2` (120):
 
 ```sh

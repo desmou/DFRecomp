@@ -42,7 +42,7 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   new pictures a second, so on a normal screen each one is held for two or three refreshes and movement
   looks slightly jerky. Smooth motion has the game draw extra pictures in between, with the characters a
   little further along in each: 60 a second for most screens, or 120 for a 120 Hz screen. Off by default:
-  Smooth motion on the launcher's Options page, on the menu's Display page or in RecompLauncher's
+  Smooth motion on the launcher's Display page, on the menu's Display page or in RecompLauncher's
   settings. The rooms are fixed backgrounds and stay as they are, the films and menus are unchanged, and
   the characters' arms and legs still move at the game's own rate. At 120 the game slows to half its speed while someone walks (60 keeps up):
   [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
@@ -53,7 +53,7 @@ Each can be turned off. With everything off the game runs as it did on the Satur
 - **Widescreen (experimental).** A 16:9 picture with every screen at 4:3 in the middle and black at the
   sides: each room is a picture drawn beforehand, no wider than the Saturn's screen, and so are the films,
   the menus and the map, so it shows nothing more ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)). Off by
-  default: the launcher's Options page, or the menu's Display page.
+  default: Aspect ratio on the launcher's Display page, or the menu's Display page.
 
 Not offered: **a 60 Hz mode**, because the game times everything in frames of a PAL Saturn and would play
 6/5 as fast ([docs/PAL.md](docs/PAL.md)).
@@ -127,9 +127,11 @@ nothing in the VDP1 modes the graphics card leaves out (shadow, half transparenc
 
 ## The launcher
 
-`python launcher/package.py` makes one program for Windows and one for Linux that carry this
+`python release/package.py --fetch-windows-tools` makes one program for Windows and one for Linux that carry this
 repository's sources, build the game from your own discs on your PC (in about six minutes, with the
-build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
+build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). Since v0.1.5 they are the
+launcher the maintainer's recomps share, taken into `src/recomp-launcher`, with this game's look and settings in
+`release/game.json`. They are what a
 [release](https://github.com/desmou/DFRecomp/releases) holds, with `recomplauncher.json` for
 [RecompLauncher](https://recomplauncher.com). The
 setup they run is `scripts/prepare_windows.ps1` or `scripts/prepare_linux.sh`, which bring the build
@@ -211,7 +213,9 @@ to `build/deepfear/`. Both are made from the game and are never committed.
 | `tools/devsaves.py` | Developer saves (kept in `work/`, never shipped): the end of disc 1, and a disc 2 save, made from a disc 1 one and played (`check`) |
 | `tools/audit.sh` | Checks that nothing from the game is committed |
 | `scripts/` | A player's setup: the build tools, then the build from the disc (`build_game.py`) |
-| `launcher/` | The launchers for Windows and Linux, and `package.py`, which makes them |
+| `release/` | `game.json` (the launcher's profile of this game: its names, look, discs and settings), the release scripts (`package.py` makes the launchers), the notes of each release, the update key's public half |
+| `src/recomp-launcher/` | The shared launcher, taken whole by `scripts/update_launcher.py` (`src/recomp-launcher.txt` records which commit). Never changed here. |
+| `tests/` | The shared launcher's checks of this game |
 | `recomplauncher.json` | What RecompLauncher needs to know to set the game up and start it |
 
 ## License

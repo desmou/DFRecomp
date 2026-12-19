@@ -49,7 +49,10 @@ taken:
   `launcher/appcast.py` signs a feed (`appcast.xml`) with a new Ed25519 key made for this project, and the
   Windows launcher checks for updates through WinSparkle with the public half (`launcher/update-key.pub`). The
   private half is kept outside the repository, at `%USERPROFILE%\.config\deep-fear-recomp\update-signing.key`.
-- **The changelog: MM8's.** `CHANGELOG.md`, and `launcher/notes-<version>.md` for each release.
+  Since v0.1.5 the shared launcher's `release/update_tools.py sign` signs it, and the public half is
+  `release/update-public-key.txt`.
+- **The changelog: MM8's.** `CHANGELOG.md`, and `release/notes-<version>.md` for each release (in `launcher/` before
+  v0.1.5).
 - **Rumble's lengths: MM8's.** They are the ones MM8, STHA and the other recomps share.
 - **Developer saves: after MM8's.** MM8's `tools/devsaves.py` makes save states at a stage's start by setting the
   game's memory. Here `tools/devsaves.py` changes a copy of a disc 1 save: the story's last flag of disc 1 set,
@@ -69,7 +72,8 @@ taken:
   beside disc 1 and the Controller setting. Their artwork is new and drawn
   in code, as STHA's crystal is: the icon (`launcher/launcher_icon.py`) and the Home page are a porthole on deep
   water, with light from above, bubbles, a warning lamp and a depth gauge, in dark teal with a lamp's orange.
-  Nothing in them is taken from the game.
+  Nothing in them is taken from the game. Since v0.1.5 the launchers are the shared one, and the same artwork is
+  shapes in `release/game.json` (the icon byte for byte).
 - **The README and the documents: STHA's.** The README follows STHA's voice and its order of sections, and this
   file follows STHA's `docs/ENHANCEMENTS.md`. The documents for each feature are named as both ports name them.
 
