@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.5
+
+- The launcher is the one the maintainer's other recomps share (desmou/recomp-launcher, version 2), taken whole
+  into `src/recomp-launcher`; `release/game.json` keeps what is Deep Fear's: its colours, DEEP over FEAR, the
+  depth gauge down the sidebar, the porthole on Home, the icon, the Saturn's buttons on Controls and both discs.
+  `launcher/` is gone; the release scripts are in `release/`.
+- The settings are on the tabs every recomp has: Display (window mode, aspect ratio, smooth motion, VSync,
+  scaling) and Controls (controller), and a Build & updates page. Aspect ratio, smooth motion, VSync, scaling
+  and the controller are kept in the game's own `settings.ini`, so the launcher, the game's menu and
+  RecompLauncher all show the same choice. The launcher.ini values of the earlier launcher (widescreen, smooth
+  motion) are moved there once.
+- A standard installation keeps the player's files (settings, saves, launcher.ini) in `%APPDATA%\Deep Fear
+  Recomp`, and the build, tools and logs in `%LOCALAPPDATA%\Deep Fear Recomp`, as the other recomps do; the
+  launcher moves them there itself on its first start, and keeps a record in `logs\moved.log`. On Linux the
+  data folder is `~/.local/share/deep-fear-recomp`, with a link left at the old name.
+- The Build & updates page lists the discs the game reads (disc 2 beside disc 1, or added by hand).
+
 ## 0.1.4
 
 - The colours of the ITEM screen, and of AIR and HP at the top of the picture from the first save on. A player
