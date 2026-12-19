@@ -24,11 +24,11 @@
     }
   ],
   "start": {
-    "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
+    "program": ["Deep-Fear-Recomp-Windows-x64.exe", "deep-fear-recomp"],
     "args": ["--play", "--game={input:disc1}", "--other-disc={input:disc2}"]
   },
   "prepare": {
-    "program": ["Deep-Fear-Recomp-Windows-x64.exe", "Deep-Fear-Recomp-Linux-x64"],
+    "program": ["Deep-Fear-Recomp-Windows-x64.exe", "deep-fear-recomp"],
     "args": ["--prepare-content", "--game={input:disc1}", "--other-disc={input:disc2}"],
     "label": "Download build tools and build the game from your disc",
     "done": ["{data}/Installations/cf6f1fa4b70a02a2/MK-81804/ready"]
@@ -59,6 +59,7 @@
       "help": "Widescreen is experimental and shows no more of the game: every room is a picture drawn for a 4:3 screen, and the films, menus and maps were made for one too, so each is shown at 4:3 in the middle of a 16:9 picture, with black at the sides. Original fits the 4:3 picture to the window instead.",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
         {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
       ]
@@ -70,7 +71,7 @@
       "help": "Makes John and the other characters move more smoothly. The game draws only 25 new pictures a second, so on a normal screen each one is held for two or three refreshes and movement looks slightly jerky. Smooth motion has the game draw extra pictures in between, with the characters a little further along in each. Choose 60 for most screens, or 120 for a 120 Hz screen. The rooms are fixed backgrounds and stay as they are; films and menus are unchanged. 120 needs a fast computer: while John walks it can slow the game down. Movement shows about 1/25 of a second later. Not with run-ahead.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--smooth-motion=off"]},
         {"label": "60 a second", "args": ["--smooth-motion=60"]},
         {"label": "120 a second", "args": ["--smooth-motion=120"]}
@@ -83,7 +84,7 @@
       "help": "Automatic gives the game the Saturn's 3D Control Pad while the left stick is in use (John turns to where it points and walks there) and the Saturn's pad once the d-pad is pressed. Saturn pad: the stick is the d-pad. 3D Control Pad: always the 3D Control Pad; the d-pad and the keys push its stick.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--controller=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Automatic", "args": ["--controller=automatic"]},
         {"label": "Saturn pad", "args": ["--controller=saturn"]},
         {"label": "3D Control Pad", "args": ["--controller=3d"]}
@@ -96,7 +97,7 @@
       "help": "Sharp fills the screen. Whole pixels keeps every Saturn line the same height, with a thin border. Smooth softens the pixels.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--scaling=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Sharp", "args": ["--scaling=sharp"]},
         {"label": "Whole pixels", "args": ["--scaling=whole"]},
         {"label": "Smooth", "args": ["--scaling=smooth"]}
@@ -109,6 +110,7 @@
       "help": "On stops tearing: each picture waits for the screen's next refresh. The game's speed doesn't change either way.",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--vsync=off"]},
         {"label": "On", "args": ["--vsync=on"]}
       ]
