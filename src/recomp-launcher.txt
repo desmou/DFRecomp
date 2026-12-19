@@ -1,7 +1,7 @@
 # src/recomp-launcher is this version of the shared launcher, taken whole by scripts/update_launcher.py and not
 # edited here: change the shared launcher, then take the new version. tests/test_launcher_copy.py checks the folder.
 repository https://github.com/desmou/recomp-launcher
-commit 309244b807c4e96bbe8dd6e21ee187bf45c664a9
+commit 5db647be55bcdd390c99d820b86bef7622210be8
 
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  LICENSE
 ebdfd162368a0cbea43be61722b02967c17b0c3445163568f92211dc861c6eb5  README.md
@@ -47,7 +47,7 @@ c368f470f40b80ba4bdc6f7dcd78f9ee2995a838b4076c283c404fb339421d67  tests/core/tes
 2e06551d5b475210d07cdf0343507bc6305775d81cc73d98b650a164dca564af  tests/test_profile.py
 0343da984566c3957c32bb064b780b9abd8bdf6a63bf7223ff96935aeea74576  tests/test_tree.py
 4c9d8c14eb47ab3045d10cb76e83ef13f91892b68b0234d10b51a99bbc82ffea  tests/windows/test_install.cpp
-af021249e0ca56b6cf05cc431ef2b211f34aaecdd3d0672397a782c3ba4f717d  tools/recomp_game_checks.py
+d840c443560d9ed26d9a420ee767f5b8e27affe4b6708edc2f7b59f46fd68bfe  tools/recomp_game_checks.py
 5ac8d2e9f438fee753e3a4d21cb58b88bf8355f1ddf0b7e84573733ce5f3d66b  tools/recomp_history.py
 839b885f02e9cf09b5abd58b30e76b68fdcbbf5210256d2493c9edb483b3f94a  tools/recomp_icon.py
 f916f944e61b954ff9a2171f29fb4d97c724f15c1c8d7e76d724fb6c08c96668  tools/recomp_package.py

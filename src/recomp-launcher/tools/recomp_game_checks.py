@@ -144,8 +144,9 @@ class SharedProfile(unittest.TestCase):
         self.assertEqual(package.WINDOWS_EXE, f"{profile['files']}-Windows-x64.exe")
         self.assertEqual(package.LINUX_LAUNCHER, profile["id"])
         console = recomp_profile.console(profile)
-        template = console.get("support_files", {}).get(console["keys_template"], console["keys_template"])
-        self.assertTrue((ROOT / template).is_file(), template)
+        if console["keys_template"]:  # (a console whose game keeps its keys in its own settings has none)
+            template = console.get("support_files", {}).get(console["keys_template"], console["keys_template"])
+            self.assertTrue((ROOT / template).is_file(), template)
         for name in console.get("support_files", {}).values():
             self.assertTrue((ROOT / name).is_file(), name)
 
