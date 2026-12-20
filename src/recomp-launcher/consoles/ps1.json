@@ -13,6 +13,7 @@
     2,
     9
   ],
+  "tool_check": "--check-tools",
   "settings_in_build": true,
   "play_window": "bigpicture",
   "kept_disc": "{region}/disc/{disc_cue}",
