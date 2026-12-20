@@ -16,6 +16,20 @@
   launcher moves them there itself on its first start, and keeps a record in `logs\moved.log`. On Linux the
   data folder is `~/.local/share/deep-fear-recomp`, with a link left at the old name.
 - The Build & updates page lists the discs the game reads (disc 2 beside disc 1, or added by hand).
+- Checked from the real 0.1.4 release, in test folders on Windows 11 and in WSL (Ubuntu 24.04). On Windows with
+  `dist/0.1.5-f67dc86f09f9debb` (shared launcher 0ef5f6b; the final package, 6ee7c72, differs only in the Build
+  page's list of discs): a standard installation that 0.1.4 had made and built from disc 1, with a save,
+  widescreen and smooth motion in `launcher.ini` and changed settings in the game's `settings.ini`. 0.1.5
+  downloaded and opened with no arguments asked to update it; on Yes the files moved to `%APPDATA%` and
+  `%LOCALAPPDATA%` with a link and `logs\moved.log`, the player told so; widescreen and smooth motion in
+  `settings.ini` beside the game's own settings; the save byte for byte; built again (608 s, with other builds
+  running) and `--verify` (the first 600 frames, every block run recompiled). A Portable folder, 0.1.5 copied
+  over its program and opened: its files left in place, built again (1037 s, the same), `--verify`. An earlier
+  package of this version (shared 2451b4c) was also started as 0.1.4's updater starts it, on both kinds, with the
+  same results (built again in 372 s and 384 s). On Linux, with `dist/0.1.5-a3d21faf08ec7231` (shared 83f30c9):
+  the files moved from `~/.local/share/Deep Fear Recomp` to `deep-fear-recomp` with a link, the same checks,
+  built again (393 s), `--verify`. Not checked: a play past the first 600 frames with this launcher, disc 2 with
+  it, sound, or a controller.
 
 ## 0.1.4
 
