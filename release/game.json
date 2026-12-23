@@ -58,18 +58,18 @@
   "settings": [
     {
       "name": "smooth",
-      "label": "Smooth motion",
+      "label": "Frame rate",
       "page": "display",
-      "slot": 2,
+      "slot": 3,
       "store": "file",
       "file": "settings.ini",
       "key": "features.smooth_motion",
       "moved_from": "smooth_motion",
       "unchanged": ["--smooth-motion=menu"],
       "choices": [
-        {"label": "Off", "value": "0", "play": "--smooth-motion=off"},
-        {"label": "60 a second", "value": "1", "play": "--smooth-motion=60"},
-        {"label": "120 a second", "value": "2", "play": "--smooth-motion=120"}
+        {"label": "Original", "value": "0", "play": "--smooth-motion=off"},
+        {"label": "60 fps", "value": "1", "play": "--smooth-motion=60"},
+        {"label": "120 fps", "value": "2", "play": "--smooth-motion=120"}
       ],
       "default": "0"
     },
@@ -86,6 +86,20 @@
         {"label": "Automatic", "value": "0", "play": "automatic"},
         {"label": "Saturn pad", "value": "1", "play": "saturn"},
         {"label": "3D Control Pad", "value": "2", "play": "3d"}
+      ],
+      "default": "0"
+    },
+    {
+      "name": "fps_counter",
+      "label": "FPS counter",
+      "page": "interface",
+      "slot": 0,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.fps_counter",
+      "choices": [
+        {"label": "Off", "value": "0", "play": "off"},
+        {"label": "On", "value": "1", "play": "on"}
       ],
       "default": "0"
     }

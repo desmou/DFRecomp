@@ -4,9 +4,9 @@ Part of [Deep Fear Recomp](../README.md).
 
 Off by default. Where it is turned on:
 
-- the launcher's Display page: **Aspect ratio**, Widescreen (16:9, experimental);
+- the launcher's Display tab: **Aspect ratio**, Widescreen (16:9, experimental);
 - RecompLauncher: **Aspect ratio**, Widescreen (16:9, experimental);
-- the Display page of the menu that Esc opens: **Widescreen (experimental)**, the same setting (`widescreen` in the
+- the Display tab of the menu that Esc opens: **Aspect ratio**, the same setting (`widescreen` in the
   game's `settings.ini`, which the launcher reads and writes too);
 - by hand: `--widescreen`, or `--aspect=16:9` to the launcher.
 
@@ -20,8 +20,7 @@ the 4:3 picture does. The menu's row says so:
 
 It is for a 16:9 screen that should not stretch the picture, and for the same switch as the other Saturn
 recomps (Shining the Holy Ark, Mega Man 8), whose games do show more at the sides. Stretching the 4:3 picture
-to the screen is not widescreen, and the menu's Picture shape setting already does it (Fill, on the Display
-page).
+to the screen is not widescreen, and Scaling mode's Stretch already does it (on the Display tab).
 
 ## Why every screen stays 4:3
 
@@ -90,6 +89,6 @@ looked at through their files, which are all of these kinds.
   state hashes at every frame and the same pictures, byte for byte, one every 100 frames, as a build with
   neither (`widescreen = no`, and neither `motion.cpp` nor `widescreen.cpp`):
   [ENHANCEMENTS.md](ENHANCEMENTS.md#for-every-step).
-- **The switches.** The menu's row and its words (Display page), the setting saved as the menu sets it
+- **The switches.** The menu's row and its words (Display tab), the setting saved as the menu sets it
   (`widescreen=1` in `settings.ini`), and the launcher's Options page drawn with the switch beside Start in
   full screen. Not tried: a 16:9 screen, full screen, by eye.

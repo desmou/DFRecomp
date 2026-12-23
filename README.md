@@ -28,35 +28,50 @@ Each can be turned off. With everything off the game runs as it did on the Satur
 
 - **Both discs, with no swapping.** When the game asks for the other disc (at the end of disc 1, or for a
   save made on the other disc), the port puts it in and starts again, as changing the disc and pressing
-  A+B+C+Start does on a Saturn. Change disc on the menu's Game page does it by hand
+  A+B+C+Start does on a Saturn. Change disc on the menu's Gameplay tab does it by hand
   ([docs/DISCS.md](docs/DISCS.md)).
 - **Rumble.** The Saturn's pad had no motor, so this is new: a gamepad that can rumble kicks when John
   fires, shakes when he is hurt (harder the more it hurt), shakes hard when he is killed, and taps when a
-  monster is killed ([docs/RUMBLE.md](docs/RUMBLE.md)). On by default; Rumble on the Controls page of the
-  menu turns it off.
+  monster is killed ([docs/RUMBLE.md](docs/RUMBLE.md)). High by default; Rumble on the Controls tab makes
+  it Medium, Low or Off.
 - **The 3D Control Pad's stick.** The game knows the Saturn's analog pad: John turns to where the stick
-  points, as the camera sees the room, and walks there. Controller, on the Controls page: Automatic (the
+  points, as the camera sees the room, and walks there. Controller, on the Controls tab: Automatic (the
   default: the 3D Control Pad while the left stick is in use, the Saturn's pad once the d-pad is pressed),
   Saturn pad, or 3D Control Pad ([docs/CONTROLS.md](docs/CONTROLS.md)).
-- **Smooth motion.** Makes John and the other characters move more smoothly. The game draws only 25
-  new pictures a second, so on a normal screen each one is held for two or three refreshes and movement
-  looks slightly jerky. Smooth motion has the game draw extra pictures in between, with the characters a
-  little further along in each: 60 a second for most screens, or 120 for a 120 Hz screen. Off by default:
-  Smooth motion on the launcher's Display page, on the menu's Display page or in RecompLauncher's
-  settings. The rooms are fixed backgrounds and stay as they are, the films and menus are unchanged, and
-  the characters' arms and legs still move at the game's own rate. At 120 the game slows to half its speed while someone walks (60 keeps up):
+- **Smooth motion.** Makes John and the other characters move more smoothly. The game draws only 25 new
+  pictures a second, so on a normal screen each one is held for two or three refreshes and movement looks
+  slightly jerky. A higher frame rate has the game draw extra pictures in between, with the characters a
+  little further along in each: 60 fps for most screens, or 120 fps for a 120 Hz screen. Original by
+  default: Frame rate on the Display tab. The rooms are fixed backgrounds and stay as they are, the films
+  and menus are unchanged, and the characters' arms and legs still move at the game's own rate. At 120
+  fps the game slows to half its speed while someone walks (60 fps keeps up):
   [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures sent
   to the screen (FPS, amber), the Saturn's frames (GAME, green, 50 at full speed) and how many of the
   pictures were new (NEW, blue): 25 in the rooms without smooth motion, 60 or 120 with it while somebody
-  moves. Off by default: FPS counter on the menu's Display page.
+  moves. Off by default: FPS counter on the Interface tab.
 - **Widescreen (experimental).** A 16:9 picture with every screen at 4:3 in the middle and black at the
-  sides: each room is a picture drawn beforehand, no wider than the Saturn's screen, and so are the films,
-  the menus and the map, so it shows nothing more ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)). Off by
-  default: Aspect ratio on the launcher's Display page, or the menu's Display page.
+  sides: each room is a picture drawn beforehand, no wider than the Saturn's screen, and so are the
+  films, the menus and the map, so it shows nothing more ([docs/WIDESCREEN.md](docs/WIDESCREEN.md)). Off
+  by default: Aspect ratio on the Display tab.
 
 Not offered: **a 60 Hz mode**, because the game times everything in frames of a PAL Saturn and would play
 6/5 as fast ([docs/PAL.md](docs/PAL.md)).
+
+## Settings
+
+Every setting is in three places, under the same name, with the same choices and default: the launcher's
+tabs, the game's menu (Esc while playing) and RecompLauncher's settings. A change takes effect at once,
+but Window size, CRT output and CRT screen take effect when the game next starts.
+
+| Tab | Settings |
+| --- | --- |
+| Controls | Controller, Rumble (Off, Low, Medium, High), Run-ahead, Touch controls |
+| Display | Window mode (Windowed, Fullscreen, Borderless), Window size (2x to 6x), Scaling mode (Fit, Whole pixels, Stretch), Frame rate (Original, 60 or 120 fps), Aspect ratio (Original (4:3), Widescreen (16:9, experimental), Square pixels), VSync, CRT output, CRT screen |
+| Graphics | Scaling filter (Sharp, Smooth, CRT and scanline shaders, xBRZ, ScaleFX, your own) |
+| Interface | FPS counter |
+
+Window size counts times the Saturn's 240 lines, written 2x to 6x: the menu's letters have no ×.
 
 ## The discs
 
@@ -110,7 +125,7 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - A game on several discs: `--other-disc`, one disc in the drive at a time, the drive's disc change, the
   menu's Change disc, the BIOS's CD player starting the console again from the disc in the drive, and save
   states that hold the disc.
-- The 3D Control Pad's analog mode, for a game that knows it, and Controller on the Controls page.
+- The 3D Control Pad's analog mode, for a game that knows it, and Controller on the Controls tab.
 - No widescreen for a game that cannot be wide (`widescreen = no`), and a PAL game's rates in the menu.
 - A game's own words for the menu's Widescreen row (`Game::wideHelp`).
 - A play that keeps the pickup where it is (the play command's mode): the game makes its music's play

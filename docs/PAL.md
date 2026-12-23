@@ -12,7 +12,8 @@ so the port gives it a PAL Saturn. `games/deepfear/game.cfg` says `video = pal`,
   vertical resolution of 2 that only a PAL Saturn has);
 - gives Europe's area code (`0x0C`) wherever the system reports it (the SMPC, and the toolkit's own
   routines in place of the BIOS's), and counts the clock's time from frames at 50 a second;
-- on an arcade monitor (the Display page), sets a mode of 288 lines at the same rate.
+- on an arcade monitor (CRT output, on the Display tab), sets a mode of 288 lines at
+  the same rate.
 
 A game whose `game.cfg` does not say `video = pal` runs exactly as before: the NTSC games on the toolkit
 (Mega Man 8 and Shining the Holy Ark among them) were checked frame by frame after the change, and their

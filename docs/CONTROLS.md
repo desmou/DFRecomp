@@ -3,7 +3,7 @@
 Part of [Deep Fear Recomp](../README.md).
 
 The game is played with the Saturn's pad, or with the 3D Control Pad's stick (below). Every button
-can be changed on the Controls page of the menu that Esc opens (Start and Back together on a
+can be changed on the Controls tab of the menu that Esc opens (Start and Back together on a
 gamepad).
 
 | Saturn pad | Keyboard | Gamepad | In the game |
@@ -30,7 +30,7 @@ The Saturn's 3D Control Pad had an analog stick, and *Deep Fear* knows it: with 
 its analog mode, John turns to where the stick points, as the camera sees the room, and walks there,
 in place of turning with left and right and walking with up. The port gives the game that pad.
 
-- **Controller** on the Controls page says which pad the game is given:
+- **Controller** on the Controls tab says which pad the game is given:
   - **Automatic**, the default: the 3D Control Pad while a gamepad's left stick is in use, and the
     Saturn's ordinary pad again once the d-pad or an arrow key is pressed, so either can be used at any
     moment. The stick let go for 0.6 s gives back the ordinary pad too.

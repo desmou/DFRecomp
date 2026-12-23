@@ -2,13 +2,13 @@
 
 Part of [Deep Fear Recomp](../README.md).
 
-Off unless asked for. *Deep Fear* is a PAL game: the Saturn runs 50 frames a second, and the game draws a
-new picture every other frame, 25 a second ([PAL.md](PAL.md)). On a 60 Hz screen a 50 Hz game judders, as
-each picture is held for two refreshes or for three. Smooth motion puts a picture on every refresh of a 60 Hz
-or 120 Hz screen instead, each drawn by the game itself, with John and the others in the room part of the
-way between two of its own pictures. Turn it on with Smooth motion on the Display page of the menu that Esc
-opens, Smooth motion on the launcher's Display page or in RecompLauncher's settings, or
-`--features smooth_motion=1` (60) or `=2` (120):
+Off unless asked for. *Deep Fear* is a PAL game: the Saturn runs 50 frames a second, and the game draws a new
+picture every other frame, 25 a second ([PAL.md](PAL.md)). On a 60 Hz screen a 50 Hz game judders, as each
+picture is held for two refreshes or for three. Smooth motion puts a picture on every refresh of a 60 Hz or
+120 Hz screen instead, each drawn by the game itself, with John and the others in the room part of the way
+between two of its own pictures. Turn it on with Frame rate (60 fps or 120 fps) on the Display tab of the
+launcher, of the menu that Esc opens or of RecompLauncher, or `--features smooth_motion=1` (60) or `=2`
+(120):
 
 ```sh
 python tools/dev.py run -- --features smooth_motion=1
@@ -21,7 +21,7 @@ second, as on the Saturn), among them the close-ups (the sub, the elevator), whi
 and the title, and the people's arms and legs, which the game's animation still moves 25 times a second.
 Those show a 50 Hz game on a 60 Hz screen as before.
 
-To see it working, turn on FPS counter on the same Display page. NEW counts the pictures that were new: 25 a
+To see it working, turn on FPS counter on the Interface tab. NEW counts the pictures that were new: 25 a
 second in the rooms with smooth motion off, and 60 or 120 with it while somebody moves.
 
 ## How

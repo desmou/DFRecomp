@@ -30,6 +30,13 @@
   the files moved from `~/.local/share/Deep Fear Recomp` to `deep-fear-recomp` with a link, the same checks,
   built again (393 s), `--verify`. Not checked: a play past the first 600 frames with this launcher, disc 2 with
   it, sound, or a controller.
+- **Every setting in three places** (the shared launcher's `docs/RULES.md`): the game's menu has the standard's
+  tabs (Controls, Display, Graphics, Interface) and every setting under the standard's name, and so do the
+  launcher and RecompLauncher: Window mode (Windowed, Fullscreen, Borderless), Window size, Scaling mode (Fit,
+  Whole pixels, Stretch), Frame rate (smooth motion's rates), Aspect ratio (with Square pixels), VSync, CRT
+  output and CRT screen; Scaling filter (Sharp, Smooth and the shaders); Rumble (Off, Low, Medium, High),
+  Run-ahead and Touch controls; FPS counter. A `settings.ini` from before is read into the new keys once, by the
+  launcher and by the game.
 
 ## 0.1.4
 

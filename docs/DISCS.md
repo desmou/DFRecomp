@@ -33,8 +33,8 @@ and both are translated.
 
 ## Changing the disc yourself
 
-- **The menu's Game page, Change disc**, puts the other disc in, as opening the lid and changing the disc
-  does. Deep Fear notices at once and goes back to the start screen, which starts the new disc.
+- **The menu's Gameplay tab, Change disc**, puts the other disc in, as opening the lid and changing the
+  disc does. Deep Fear notices at once and goes back to the start screen, which starts the new disc.
 - **Reset game** (the menu) starts the console again from the disc in the drive.
 - **A+B+C+Start** on the title goes back to the console's start screen, as on a Saturn, and that starts
   the disc in the drive.
