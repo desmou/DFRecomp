@@ -37,6 +37,17 @@
   output and CRT screen; Scaling filter (Sharp, Smooth and the shaders); Rumble (Off, Low, Medium, High),
   Run-ahead and Touch controls; FPS counter. A `settings.ini` from before is read into the new keys once, by the
   launcher and by the game.
+- Checked again with the final package (shared launcher cff15ae) on 2026-12-23, in test folders on Windows 11 and
+  in WSL (Ubuntu 24.04). From the real 0.1.4, a standard installation (the download opened with no arguments, its
+  question answered Yes) and a Portable folder (0.1.5 copied over its program), each with full screen off,
+  widescreen, smooth motion at 120 and the earlier Scaling's whole pixels: the settings moved to the standard's
+  names (Window mode Windowed, Aspect ratio, Frame rate, Scaling mode Whole pixels), the save byte for byte,
+  built again (455 s and 447 s) and `--verify` (the first 600 frames, every block run recompiled). On Linux the
+  same from 0.1.4's own launcher, the files moved to `~/.local/share/deep-fear-recomp` with a link, built again
+  (564 s), `--verify`. From empty folders: RecompLauncher's setup with disc 2 given beside disc 1 (7.1 min, with
+  the build tools this PC keeps for every recomp) and a Portable setup with those hidden, so that it downloaded
+  them from their publisher (7.7 min), each `--verify`. Not checked: a play past the first 600 frames, disc 2 in
+  play, sound, or a controller.
 
 ## 0.1.4
 
